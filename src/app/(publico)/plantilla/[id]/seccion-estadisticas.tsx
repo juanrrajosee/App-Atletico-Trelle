@@ -10,20 +10,27 @@ import {
   CATEGORIAS_VOTACION,
   NOMBRE_CORTO_CATEGORIA,
 } from "@/lib/votaciones";
-import { cargarEstadisticas } from "../../estadisticas/datos";
+import {
+  cargarEstadisticas,
+  type EstadisticasJugador,
+} from "../../estadisticas/datos";
 import { cargarRanking } from "../../votaciones/datos";
 import { cargarPartidosDelJugador, type PartidoDelJugador } from "../datos";
 
 /**
  * Lo que ha hecho un jugador en una temporada: sus números, lo que ha
- * ganado en las votaciones de la afición y sus partidos.
+ * ganado en las votaciones de la afición y sus partidos. De un portero no
+ * se enseñan los goles (es muy raro que marque), sino los que le han
+ * marcado y cada cuántos minutos le marcan uno.
  */
 export async function SeccionEstadisticas({
   jugadorId,
   temporada,
+  portero,
 }: {
   jugadorId: string;
   temporada: number;
+  portero: boolean;
 }) {
   const [estadisticas, ranking, partidos] = await Promise.all([
     cargarEstadisticas(temporada),
@@ -66,17 +73,7 @@ export async function SeccionEstadisticas({
       ) : (
         <>
           <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-xl border bg-border">
-            {[
-              { etiqueta: "Convocado", valor: suyas.convocatorias },
-              { etiqueta: "Jugados", valor: suyas.partidos_jugados },
-              { etiqueta: "Titular", valor: suyas.titularidades },
-              { etiqueta: "Minutos", valor: suyas.minutos },
-              // Los goles ocupan dos huecos: así las siete cifras llenan
-              // las dos filas.
-              { etiqueta: "Goles", valor: suyas.goles, ancho: true },
-              { etiqueta: "Amarillas", valor: suyas.tarjetas_amarillas },
-              { etiqueta: "Rojas", valor: suyas.tarjetas_rojas },
-            ].map(({ etiqueta, valor, ancho }) => (
+            {cifras(suyas, portero).map(({ etiqueta, valor, ancho }) => (
               <div
                 key={etiqueta}
                 className={cn(
@@ -116,7 +113,7 @@ export async function SeccionEstadisticas({
               <ul className="divide-y overflow-hidden rounded-xl border bg-card">
                 {partidosTemporada.map((fila) => (
                   <li key={fila.partido.id}>
-                    <FilaPartido fila={fila} />
+                    <FilaPartido fila={fila} portero={portero} />
                   </li>
                 ))}
               </ul>
@@ -128,13 +125,66 @@ export async function SeccionEstadisticas({
   );
 }
 
-function FilaPartido({ fila }: { fila: PartidoDelJugador }) {
+type Cifra = { etiqueta: string; valor: number | string; ancho?: boolean };
+
+/** Las cifras de la temporada, en cuadros de cuatro por fila. */
+function cifras(suyas: EstadisticasJugador, portero: boolean): Cifra[] {
+  const comunes: Cifra[] = [
+    { etiqueta: "Convocado", valor: suyas.convocatorias },
+    { etiqueta: "Jugados", valor: suyas.partidos_jugados },
+    { etiqueta: "Titular", valor: suyas.titularidades },
+    { etiqueta: "Minutos", valor: suyas.minutos },
+  ];
+
+  if (!portero) {
+    return [
+      ...comunes,
+      // Los goles ocupan dos huecos: así las siete cifras llenan las dos
+      // filas.
+      { etiqueta: "Goles", valor: suyas.goles, ancho: true },
+      { etiqueta: "Amarillas", valor: suyas.tarjetas_amarillas },
+      { etiqueta: "Rojas", valor: suyas.tarjetas_rojas },
+    ];
+  }
+
+  return [
+    ...comunes,
+    { etiqueta: "Goles encajados", valor: suyas.goles_encajados, ancho: true },
+    {
+      etiqueta: "Minutos por gol encajado",
+      valor: minutosPorGolEncajado(suyas.minutos, suyas.goles_encajados),
+      ancho: true,
+    },
+    { etiqueta: "Amarillas", valor: suyas.tarjetas_amarillas, ancho: true },
+    { etiqueta: "Rojas", valor: suyas.tarjetas_rojas, ancho: true },
+  ];
+}
+
+/** Cada cuántos minutos le marcan un gol, redondeado; sin goles, una raya. */
+function minutosPorGolEncajado(minutos: number, encajados: number) {
+  return encajados > 0 ? Math.round(minutos / encajados) : "—";
+}
+
+function FilaPartido({
+  fila,
+  portero,
+}: {
+  fila: PartidoDelJugador;
+  portero: boolean;
+}) {
   const { partido } = fila;
   const [local, visitante] = equipos(partido);
   const detalle = [
     fila.titular ? "Titular" : "Suplente",
     fila.minutos > 0 ? `${fila.minutos} min` : "No jugó",
-    fila.goles > 0 && contar(fila.goles, "gol", "goles"),
+    portero
+      ? fila.minutos > 0 &&
+        (fila.goles_encajados > 0
+          ? contar(fila.goles_encajados, "gol encajado", "goles encajados")
+          : partido.goles_contra === 0
+            ? "portería a cero"
+            : "sin encajar")
+      : fila.goles > 0 && contar(fila.goles, "gol", "goles"),
     fila.tarjetas_amarillas > 0 &&
       contar(fila.tarjetas_amarillas, "amarilla", "amarillas"),
     fila.tarjeta_roja && "roja",

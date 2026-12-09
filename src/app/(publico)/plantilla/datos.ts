@@ -199,6 +199,7 @@ export type PartidoDelJugador = {
   asistencias: number;
   tarjetas_amarillas: number;
   tarjeta_roja: boolean;
+  goles_encajados: number;
 };
 
 /**
@@ -212,7 +213,7 @@ export async function cargarPartidosDelJugador(
   const { data, error } = await supabase
     .from("estadisticas_partido")
     .select(
-      "titular, minutos, goles, asistencias, tarjetas_amarillas, tarjeta_roja, partido:partidos!inner(id, rival, fecha_hora, campo, condicion, competicion, goles_favor, goles_contra, estado)",
+      "titular, minutos, goles, asistencias, tarjetas_amarillas, tarjeta_roja, goles_encajados, partido:partidos!inner(id, rival, fecha_hora, campo, condicion, competicion, goles_favor, goles_contra, estado)",
     )
     .eq("jugador_id", jugadorId)
     .eq("partido.estado", "jugado");
