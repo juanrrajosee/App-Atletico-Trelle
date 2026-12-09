@@ -197,6 +197,7 @@ export type FilaGuardada = Pick<
   | "asistencias"
   | "tarjetas_amarillas"
   | "tarjeta_roja"
+  | "goles_encajados"
 >;
 
 /**
@@ -218,7 +219,7 @@ export async function cargarEditorAlineacion(partidoId: string): Promise<{
     supabase
       .from("estadisticas_partido")
       .select(
-        "jugador_id, titular, minutos, goles, asistencias, tarjetas_amarillas, tarjeta_roja",
+        "jugador_id, titular, minutos, goles, asistencias, tarjetas_amarillas, tarjeta_roja, goles_encajados",
       )
       .eq("partido_id", partidoId),
   ]);

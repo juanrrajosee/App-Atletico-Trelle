@@ -122,6 +122,9 @@ Salen solas de los resultados y de las alineaciones que registra el administrado
 
 - **Estadísticas:** el balance del equipo (partidos, victorias, empates, derrotas y goles) y las clasificaciones de goleadores, minutos, partidos jugados y tarjetas.
 - **Ficha de cada jugador:** sus convocatorias, partidos jugados, titularidades, minutos, goles y tarjetas, lo que ha ganado en las votaciones y la lista de sus partidos.
+- **Porteros:** en su ficha no salen los goles (es muy raro que marquen), sino los **goles encajados** y los **minutos por gol encajado** (sus minutos entre los goles que le han marcado, redondeado; sin goles encajados, una raya). En la lista de sus partidos, cuántos encajó en cada uno, o *portería a cero*.
+
+Los goles encajados se apuntan en la alineación, por portero y partido (migración `0032_goles_encajados.sql`): así cuadran también cuando se cambia el portero a mitad de partido. Entre todos no pueden pasar de los goles del rival. Al aplicar la migración, en los partidos ya registrados en los que jugó un solo portero se le apuntaron todos los goles del rival; si jugaron dos, hay que ponerlos a mano en *Alineación y estadísticas*.
 
 Solo cuentan los partidos jugados. Un jugador está *convocado* si figura en la alineación, y ha *jugado* si fue titular o salió desde el banquillo. Los jugadores dados de baja conservan su historial.
 

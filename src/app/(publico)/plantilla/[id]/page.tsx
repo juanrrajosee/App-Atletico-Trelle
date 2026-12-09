@@ -101,7 +101,11 @@ export default async function PaginaJugador({
           )}
         </div>
 
-        <SeccionEstadisticas jugadorId={jugador.id} temporada={temporada} />
+        <SeccionEstadisticas
+          jugadorId={jugador.id}
+          temporada={temporada}
+          portero={jugador.posicion === "portero"}
+        />
       </div>
     </div>
   );

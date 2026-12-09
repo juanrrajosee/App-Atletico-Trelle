@@ -43,6 +43,7 @@ const FILA_NUEVA: Fila = {
   asistencias: 0,
   tarjetas_amarillas: 0,
   tarjeta_roja: false,
+  goles_encajados: 0,
 };
 
 type Props = {
@@ -54,6 +55,8 @@ type Props = {
   filasGuardadas: FilaGuardada[];
   /** Goles del Atlético Trelle en el partido. */
   golesEquipo: number;
+  /** Goles del rival: los que pueden encajar, entre todos, los porteros. */
+  golesRival: number;
   hrefCancelar: string;
 };
 
@@ -62,6 +65,7 @@ export function EditorAlineacion({
   jugadores,
   filasGuardadas,
   golesEquipo,
+  golesRival,
   hrefCancelar,
 }: Props) {
   const [estado, enviar, pendiente] = useActionState(accion, {
@@ -117,6 +121,13 @@ export function EditorAlineacion({
   const titulares = convocados.filter((fila) => fila.titular).length;
   const suplentes = convocados.length - titulares;
   const golesJugadores = convocados.reduce((suma, fila) => suma + fila.goles, 0);
+  const hayPorteros = jugadores.some(
+    (jugador) => jugador.posicion === "portero" && filas[jugador.id],
+  );
+  const golesEncajados = convocados.reduce(
+    (suma, fila) => suma + fila.goles_encajados,
+    0,
+  );
 
   return (
     <form onSubmit={guardar} className="flex flex-col gap-6" noValidate>
@@ -175,6 +186,19 @@ export function EditorAlineacion({
             {golesJugadores} de {golesEquipo}{" "}
             {golesEquipo === 1 ? "gol" : "goles"}
           </span>
+          {hayPorteros && (
+            <>
+              {" "}·{" "}
+              <span
+                className={cn(
+                  golesEncajados > golesRival && "font-medium text-destructive",
+                )}
+              >
+                {golesEncajados} de {golesRival}{" "}
+                {golesRival === 1 ? "encajado" : "encajados"}
+              </span>
+            </>
+          )}
         </p>
 
         {estado.mensaje && (
@@ -280,6 +304,15 @@ function FilaJugador({
               className="h-11 bg-background"
             />
           </div>
+          {/* De los porteros interesan, sobre todo, los goles que les marcan. */}
+          {jugador.posicion === "portero" && (
+            <Contador
+              etiqueta="Goles encajados"
+              valor={fila.goles_encajados}
+              maximo={30}
+              onCambio={(goles_encajados) => onCambio({ goles_encajados })}
+            />
+          )}
           <Contador
             etiqueta="Goles"
             valor={fila.goles}

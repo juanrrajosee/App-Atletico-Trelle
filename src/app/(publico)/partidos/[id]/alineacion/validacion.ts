@@ -10,6 +10,8 @@ export type FilaAlineacion = {
   asistencias: number;
   tarjetas_amarillas: number;
   tarjeta_roja: boolean;
+  /** Solo de los porteros: los goles que le marcaron. */
+  goles_encajados: number;
 };
 
 export type EstadoAlineacion = {
@@ -37,6 +39,7 @@ const esquemaFila = z.object({
   asistencias: contador(20),
   tarjetas_amarillas: contador(2),
   tarjeta_roja: z.boolean(),
+  goles_encajados: contador(30),
 });
 
 export type FilaValida = z.infer<typeof esquemaFila>;

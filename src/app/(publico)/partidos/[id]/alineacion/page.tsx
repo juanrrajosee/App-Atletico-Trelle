@@ -68,6 +68,7 @@ export default async function PaginaAlineacion({
         jugadores={jugadores}
         filasGuardadas={filas}
         golesEquipo={partido.goles_favor}
+        golesRival={partido.goles_contra ?? 0}
         hrefCancelar={`/partidos/${partido.id}`}
       />
     </div>
