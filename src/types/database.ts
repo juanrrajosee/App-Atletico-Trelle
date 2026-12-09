@@ -150,6 +150,7 @@ export type Database = {
           asistencias: number;
           creado_en: string;
           goles: number;
+          goles_encajados: number;
           id: string;
           jugador_id: string;
           minutos: number;
@@ -163,6 +164,7 @@ export type Database = {
           asistencias?: number;
           creado_en?: string;
           goles?: number;
+          goles_encajados?: number;
           id?: string;
           jugador_id: string;
           minutos?: number;
@@ -175,6 +177,7 @@ export type Database = {
           asistencias?: number;
           creado_en?: string;
           goles?: number;
+          goles_encajados?: number;
           id?: string;
           jugador_id?: string;
           minutos?: number;
@@ -497,6 +500,7 @@ export type Database = {
           asistencias: number;
           convocatorias: number;
           goles: number;
+          goles_encajados: number;
           jugador_id: string;
           minutos: number;
           partidos_jugados: number;
