@@ -9,7 +9,6 @@ const ESCALON: Record<
   CategoriaVotacion,
   {
     nombre: string;
-    puesto: number;
     /** Dónde va: el MVP en medio, el mejor suplente a la izquierda. */
     orden: string;
     altura: string;
@@ -23,30 +22,27 @@ const ESCALON: Record<
 > = {
   mvp: {
     nombre: "MVP",
-    puesto: 1,
     orden: "order-2",
     altura: "h-28 lg:h-36",
-    color: "bg-acento text-acento-foreground",
+    color: "bg-acento",
     foto: "size-20 text-3xl lg:size-24",
     hueco: "h-20 lg:h-24",
     retraso: "[animation-delay:500ms]",
   },
   mejor_suplente: {
     nombre: "Mejor suplente",
-    puesto: 2,
     orden: "order-1",
     altura: "h-20 lg:h-26",
-    color: "bg-acento/80 text-acento-foreground",
+    color: "bg-acento/80",
     foto: "size-16 text-2xl lg:size-20",
     hueco: "h-16 lg:h-20",
     retraso: "[animation-delay:300ms]",
   },
   compromiso: {
     nombre: "Compromiso",
-    puesto: 3,
     orden: "order-3",
     altura: "h-14 lg:h-18",
-    color: "bg-acento/60 text-acento-foreground",
+    color: "bg-acento/60",
     foto: "size-16 text-2xl lg:size-20",
     hueco: "h-16 lg:h-20",
     retraso: "[animation-delay:100ms]",
@@ -160,14 +156,12 @@ function Escalon({ puesto }: { puesto: PuestoPodio }) {
       <div
         aria-hidden
         className={cn(
-          "flex w-full origin-bottom items-start justify-center rounded-t-xl pt-2",
+          "w-full origin-bottom rounded-t-xl",
           "animate-[podio-escalon_600ms_cubic-bezier(0.22,0.61,0.36,1)_both] motion-reduce:animate-none",
           escalon.altura,
           escalon.color,
         )}
-      >
-        <span className="titular text-4xl lg:text-5xl">{escalon.puesto}</span>
-      </div>
+      />
     </li>
   );
 }
