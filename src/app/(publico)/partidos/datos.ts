@@ -109,6 +109,8 @@ export type Participacion = Pick<
   apodo: string | null;
   dorsal: number;
   posicion: Posicion;
+  /** Ruta de su foto en el bucket "jugadores", o null si no tiene. */
+  foto: string | null;
 };
 
 /**
@@ -138,7 +140,7 @@ export async function cargarAlineacion(
 
   const { data: jugadores, error: errorJugadores } = await supabase
     .from("jugadores_publicos")
-    .select("id, nombre, apellidos, apodo, dorsal, posicion")
+    .select("id, nombre, apellidos, apodo, dorsal, posicion, foto")
     .in(
       "id",
       filas.map((fila) => fila.jugador_id),
@@ -172,6 +174,7 @@ export async function cargarAlineacion(
           apodo: jugador.apodo,
           dorsal: jugador.dorsal,
           posicion: jugador.posicion,
+          foto: jugador.foto,
         },
       ];
     })
