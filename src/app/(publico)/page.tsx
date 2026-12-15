@@ -7,17 +7,22 @@ import { TarjetaPartido } from "@/components/partidos/tarjeta-partido";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AvisoVotacion } from "@/components/votaciones/aviso-votacion";
+import { Podio } from "@/components/votaciones/podio";
+import { SobreVotacion } from "@/components/votaciones/sobre-votacion";
 import { formatearCuantoFalta } from "@/lib/fechas";
+import { equipos, titulo } from "@/lib/partidos";
+import { nombreVisible } from "@/lib/plantilla";
 import { temporadaActual } from "@/lib/temporadas";
 import { cn } from "@/lib/utils";
 import { ultimosResultados } from "./estadisticas/datos";
 import { cargarNoticias } from "./noticias/datos";
 import {
+  cargarAlineacion,
   cargarPartidos,
   cargarProximoPartido,
   cargarUltimoResultado,
 } from "./partidos/datos";
-import { cargarVotacionesAbiertas } from "./votaciones/datos";
+import { cargarPodios, cargarVotacionesAbiertas } from "./votaciones/datos";
 
 const TITULO_SECCION = "text-2xl font-bold tracking-tight";
 
@@ -25,16 +30,33 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/">) {
   // Al borrar la cuenta se vuelve aquí con ?cuenta=borrada.
   const cuentaBorrada = (await searchParams).cuenta === "borrada";
 
-  const [proximoPartido, ultimoResultado, votacionesAbiertas, noticias, partidos] =
-    await Promise.all([
-      cargarProximoPartido(),
-      cargarUltimoResultado(),
-      cargarVotacionesAbiertas(),
-      // Solo las publicadas, también para el administrador.
-      cargarNoticias(false, 3),
-      cargarPartidos(),
-    ]);
+  const [
+    proximoPartido,
+    ultimoResultado,
+    votacionesAbiertas,
+    podios,
+    noticias,
+    partidos,
+  ] = await Promise.all([
+    cargarProximoPartido(),
+    cargarUltimoResultado(),
+    cargarVotacionesAbiertas(),
+    cargarPodios(),
+    // Solo las publicadas, también para el administrador.
+    cargarNoticias(false, 3),
+    cargarPartidos(),
+  ]);
   const racha = ultimosResultados(partidos, temporadaActual());
+
+  // Quién marcó en los partidos con la votación abierta, para su aviso.
+  const goleadores = await Promise.all(
+    votacionesAbiertas.map(async (partido) =>
+      (await cargarAlineacion(partido.id))
+        .filter((fila) => fila.goles > 0)
+        .sort((a, b) => b.goles - a.goles)
+        .map((fila) => ({ nombre: nombreVisible(fila), goles: fila.goles })),
+    ),
+  );
 
   const cuantoFalta =
     proximoPartido && formatearCuantoFalta(proximoPartido.fecha_hora);
@@ -52,9 +74,28 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/">) {
         </p>
       )}
 
-      {votacionesAbiertas.map((partido) => (
-        <AvisoVotacion key={partido.id} partido={partido} />
+      {votacionesAbiertas.map((partido, indice) => (
+        <AvisoVotacion
+          key={partido.id}
+          partido={partido}
+          goleadores={goleadores[indice]}
+        />
       ))}
+
+      {podios.map(({ partido, puestos }) => {
+        const [local, visitante] = equipos(partido);
+        return (
+          <SobreVotacion
+            key={partido.id}
+            partidoId={partido.id}
+            titulo={titulo(partido)}
+            resultado={`${local.goles}-${visitante.goles}`}
+            escudo={<Escudo tamano={44} decorativo />}
+          >
+            <Podio puestos={puestos} />
+          </SobreVotacion>
+        );
+      })}
 
       {/* En el ordenador, los partidos a un lado y las noticias al otro. */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start">

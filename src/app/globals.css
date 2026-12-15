@@ -197,6 +197,49 @@
   }
 }
 
+/* El sobre con los resultados de las votaciones: la solapa se abre hacia
+   atrás, los escalones del podio crecen desde abajo y los ganadores aparecen
+   encima. Quien pide reducir el movimiento lo ve todo ya colocado (cada
+   elemento lleva motion-reduce:animate-none). */
+@keyframes sobre-solapa {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(180deg);
+  }
+}
+
+@keyframes sobre-latido {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes podio-escalon {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes podio-ganador {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Los títulos pequeños que agrupan una lista (Porteros, Goleadores,
    Próximos…). */
 @utility titulo-apartado {

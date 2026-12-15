@@ -10,7 +10,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AvisoVotacion } from "@/components/votaciones/aviso-votacion";
+import { AvisoVotacionCompacto } from "@/components/votaciones/aviso-votacion";
 import { Button } from "@/components/ui/button";
 import { exigirAdministrador } from "@/lib/auth";
 import { formatearFechaCorta } from "@/lib/fechas";
@@ -97,7 +97,7 @@ export default async function PaginaAdministracion() {
       </div>
 
       {abiertas.map((partido) => (
-        <AvisoVotacion key={partido.id} partido={partido} />
+        <AvisoVotacionCompacto key={partido.id} partido={partido} />
       ))}
 
       <section aria-labelledby="titulo-pendiente" className="flex flex-col gap-4">
