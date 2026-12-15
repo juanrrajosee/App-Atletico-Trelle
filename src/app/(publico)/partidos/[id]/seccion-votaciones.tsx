@@ -1,8 +1,9 @@
-import { CircleCheck, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { FormularioVoto } from "@/components/votaciones/formulario-voto";
 import { Button } from "@/components/ui/button";
+import { AsistenteVoto, type PasoVoto } from "@/components/votaciones/asistente-voto";
+import { AvatarJugador } from "@/components/votaciones/avatar-jugador";
 import { obtenerUsuarioActual } from "@/lib/auth";
 import { formatearHasta } from "@/lib/fechas";
 import type { Partido } from "@/lib/partidos";
@@ -16,7 +17,6 @@ import {
 } from "@/lib/votaciones";
 import { cn } from "@/lib/utils";
 import { votar } from "../../votaciones/acciones";
-import { cargarNombres } from "../../plantilla/datos";
 import {
   cargarMisVotos,
   cargarResultados,
@@ -82,19 +82,18 @@ export async function SeccionVotaciones({
     if (resultados.length === 0) {
       return null;
     }
-    const nombres = await cargarNombres([
-      ...new Set(resultados.map(({ jugador_id }) => jugador_id)),
-    ]);
     return (
       <Seccion>
-        {CATEGORIAS_VOTACION.map((categoria) => (
-          <ResultadosCategoria
-            key={categoria}
-            categoria={categoria}
-            resultados={resultados.filter((fila) => fila.categoria === categoria)}
-            nombres={nombres}
-          />
-        ))}
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          {CATEGORIAS_VOTACION.map((categoria) => (
+            <ResultadosCategoria
+              key={categoria}
+              categoria={categoria}
+              resultados={resultados.filter((fila) => fila.categoria === categoria)}
+              alineacion={alineacion}
+            />
+          ))}
+        </div>
       </Seccion>
     );
   }
@@ -102,10 +101,29 @@ export async function SeccionVotaciones({
   // Abierta.
   const usuario = await obtenerUsuarioActual();
   const misVotos = await cargarMisVotos(usuario, partido.id);
-  const nombreDe = (jugadorId: string) => {
-    const jugador = alineacion.find((fila) => fila.jugador_id === jugadorId);
-    return jugador ? nombreVisible(jugador) : "un jugador";
-  };
+  // Las categorías con alguien a quien votar (sin suplentes que jugaran, no
+  // hay mejor suplente).
+  const pasos: PasoVoto[] = CATEGORIAS_VOTACION.flatMap((categoria) => {
+    const candidatos = alineacion
+      .filter((jugador) => esCandidato(categoria, jugador))
+      .map((jugador) => ({
+        id: jugador.jugador_id,
+        nombre: nombreVisible(jugador),
+        dorsal: jugador.dorsal,
+        foto: jugador.foto,
+      }));
+    return candidatos.length === 0
+      ? []
+      : [
+          {
+            categoria,
+            nombre: NOMBRE_CATEGORIA[categoria],
+            descripcion: CANDIDATOS_CATEGORIA[categoria],
+            candidatos,
+            votado: misVotos[categoria] ?? null,
+          },
+        ];
+  });
 
   return (
     <Seccion>
@@ -131,46 +149,24 @@ export async function SeccionVotaciones({
         </div>
       )}
 
-      {usuario &&
-        CATEGORIAS_VOTACION.map((categoria) => {
-          const candidatos = alineacion
-            .filter((jugador) => esCandidato(categoria, jugador))
-            .map((jugador) => ({
-              id: jugador.jugador_id,
-              nombre: nombreVisible(jugador),
-            }));
-          // Por ejemplo, si no salió ningún suplente.
-          if (candidatos.length === 0) {
-            return null;
-          }
-          const votado = misVotos[categoria];
-          return (
-            <Categoria key={categoria} categoria={categoria}>
-              {votado ? (
-                <p className="flex items-center gap-2 text-sm">
-                  <CircleCheck
-                    className="size-4 shrink-0"
-                    aria-hidden
-                  />
-                  Has votado a {nombreDe(votado)}.
-                </p>
-              ) : (
-                <FormularioVoto
-                  accion={votar.bind(null, partido.id, categoria)}
-                  candidatos={candidatos}
-                  categoria={NOMBRE_CATEGORIA[categoria]}
-                />
-              )}
-            </Categoria>
-          );
-        })}
+      {usuario && (
+        <AsistenteVoto
+          pasos={pasos}
+          accion={votar.bind(null, partido.id)}
+          cierre={votacion.cierre && formatearHasta(votacion.cierre)}
+        />
+      )}
     </Seccion>
   );
 }
 
 function Seccion({ children }: { children: ReactNode }) {
   return (
-    <section aria-labelledby="titulo-votaciones" className="flex flex-col gap-3">
+    <section
+      id="votaciones"
+      aria-labelledby="titulo-votaciones"
+      className="flex scroll-mt-24 flex-col gap-3"
+    >
       <h2
         id="titulo-votaciones"
         className="titulo-apartado"
@@ -182,34 +178,18 @@ function Seccion({ children }: { children: ReactNode }) {
   );
 }
 
-function Categoria({
-  categoria,
-  children,
-}: {
-  categoria: CategoriaVotacion;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-4">
-      <div>
-        <h3 className="font-medium">{NOMBRE_CATEGORIA[categoria]}</h3>
-        <p className="text-xs text-muted-foreground">
-          {CANDIDATOS_CATEGORIA[categoria]}
-        </p>
-      </div>
-      {children}
-    </div>
-  );
-}
-
+/**
+ * El resultado de una categoría: el ganador (o los empatados) con su foto y,
+ * debajo, todos los votados con una barra de su parte de los votos.
+ */
 function ResultadosCategoria({
   categoria,
   resultados,
-  nombres,
+  alineacion,
 }: {
   categoria: CategoriaVotacion;
   resultados: ResultadoVotacion[];
-  nombres: Map<string, string>;
+  alineacion: Participacion[];
 }) {
   if (resultados.length === 0) {
     return null;
@@ -217,39 +197,76 @@ function ResultadosCategoria({
 
   // Ya vienen de más a menos votos; con empate, ganan todos los empatados.
   const maximo = resultados[0].votos;
+  const total = resultados.reduce((suma, { votos }) => suma + votos, 0);
+  const jugadorDe = (id: string) =>
+    alineacion.find(({ jugador_id }) => jugador_id === id);
+  const ganadores = resultados.filter(({ votos }) => votos === maximo);
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border bg-card px-4 py-4">
-      <h3 className="font-medium">{NOMBRE_CATEGORIA[categoria]}</h3>
-      <ol className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-4">
+      <h3 className="font-semibold">{NOMBRE_CATEGORIA[categoria]}</h3>
+
+      <div className="flex items-center gap-3">
+        <div className="flex shrink-0 -space-x-3">
+          {ganadores.slice(0, 3).map(({ jugador_id }) => {
+            const jugador = jugadorDe(jugador_id);
+            return jugador ? (
+              <AvatarJugador
+                key={jugador_id}
+                foto={jugador.foto}
+                dorsal={jugador.dorsal}
+                tamanos="56px"
+                className="size-14 rounded-full text-xl ring-2 ring-card"
+              />
+            ) : null;
+          })}
+        </div>
+        <p className="flex min-w-0 flex-col">
+          <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <Trophy className="size-3.5" aria-hidden />
+            {ganadores.length > 1 ? "Ganadores (empate)" : "Ganador"}
+          </span>
+          <span className="font-semibold">
+            {ganadores
+              .map(({ jugador_id }) => {
+                const jugador = jugadorDe(jugador_id);
+                return jugador ? nombreVisible(jugador) : "Jugador";
+              })
+              .join(" y ")}
+          </span>
+        </p>
+      </div>
+
+      <ol className="flex flex-col gap-2.5">
         {resultados.map(({ jugador_id, votos }) => {
-          const gana = votos === maximo;
+          const jugador = jugadorDe(jugador_id);
+          const parte = total > 0 ? Math.round((votos / total) * 100) : 0;
           return (
-            <li
-              key={jugador_id}
-              className={cn(
-                "flex items-center gap-2 text-sm",
-                gana ? "font-medium" : "text-muted-foreground",
-              )}
-            >
-              {gana ? (
-                <Trophy className="size-4 shrink-0" aria-hidden />
-              ) : (
-                <span className="size-4 shrink-0" aria-hidden />
-              )}
-              {/* relative: el texto oculto "(ganador)" se recorta con el nombre
-                  en lugar de ensanchar la página. */}
-              <span className="relative min-w-0 flex-1 truncate">
-                {nombres.get(jugador_id) ?? "Jugador"}
-                {gana && <span className="sr-only"> (ganador)</span>}
+            <li key={jugador_id} className="flex flex-col gap-1 text-sm">
+              <span className="flex items-center gap-2">
+                <span className="relative min-w-0 flex-1 truncate">
+                  {jugador ? nombreVisible(jugador) : "Jugador"}
+                </span>
+                <span className="text-muted-foreground tabular-nums">
+                  {votos === 1 ? "1 voto" : `${votos} votos`} · {parte}%
+                </span>
               </span>
-              <span className="tabular-nums">
-                {votos === 1 ? "1 voto" : `${votos} votos`}
+              <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+                <span
+                  className={cn(
+                    "block h-full rounded-full",
+                    votos === maximo ? "bg-acento" : "bg-acento/40",
+                  )}
+                  style={{ width: `${parte}%` }}
+                />
               </span>
             </li>
           );
         })}
       </ol>
+      <p className="text-xs text-muted-foreground">
+        {total === 1 ? "1 voto en total" : `${total} votos en total`}
+      </p>
     </div>
   );
 }
