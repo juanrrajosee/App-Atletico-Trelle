@@ -13,6 +13,10 @@ import { cargarClasificacionLiga } from "../datos";
 export const metadata: Metadata = {
   title: "Clasificación",
   description: "La clasificación de la liga del Atlético Trelle.",
+  openGraph: {
+    title: "Clasificación · Atlético Trelle",
+    description: "La clasificación de la liga del Atlético Trelle.",
+  },
 };
 
 export default async function PaginaClasificacion({

@@ -198,6 +198,16 @@ Los textos son un **borrador** redactado para esta aplicación: antes de abrirla
 
   Si algún día se añade algo de fuera (un vídeo de YouTube, estadísticas de visitas…), hay que permitirlo en la Content-Security-Policy o el navegador lo bloqueará.
 
+### Al compartir un enlace
+
+Al pegar un enlace en WhatsApp (o en Telegram, redes...) sale una vista previa con imagen, generada por la propia app en los granates del club (`next/og`, con Inter de `src/assets/fuentes/`, licencia OFL):
+
+- **Un partido** (`/partidos/[id]`): los dos equipos con el escudo, el resultado (o la hora y el campo si aún no se ha jugado, o *Aplazado*), quién marcó y, con la votación cerrada, el MVP de la afición. El título de la vista previa lleva el resultado («Atlético Trelle 11-0 C.D. Palmes»).
+- **La clasificación** (`/partidos/clasificacion`): la tabla de la temporada, con el Trelle destacado.
+- **Cualquier otra página**: el escudo y el nombre del club (`src/app/opengraph-image.tsx`). Las noticias y los productos con foto usan su foto; sin foto, esta.
+
+La dirección completa de las imágenes sale de `VERCEL_PROJECT_PRODUCTION_URL`, que pone Vercel (en el ordenador, `localhost:3000`). WhatsApp guarda la vista previa de cada enlace un tiempo: si se comparte antes del resultado, puede seguir enseñando la de antes. El escudo original es de 150 píxeles: con uno de más resolución, las imágenes saldrían más nítidas.
+
 ### Navegación
 
 La barra de abajo tiene *Inicio*, *Partidos*, *Noticias*, *Equipo* y *Club*. *Partidos* reúne con pestañas el calendario y la clasificación, *Equipo* la plantilla, las estadísticas y las votaciones, y *Club* la información del club y la tienda. En un móvil caben cómodamente cinco secciones, así que lo que venga se agrupa igual.

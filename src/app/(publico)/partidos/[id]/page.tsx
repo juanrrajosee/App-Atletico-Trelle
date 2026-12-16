@@ -17,7 +17,7 @@ import { Dorsal } from "@/components/plantilla/dorsal";
 import { Button } from "@/components/ui/button";
 import { esAdministrador, obtenerUsuarioActual } from "@/lib/auth";
 import { formatearFechaHora } from "@/lib/fechas";
-import { NOMBRE_CONDICION, titulo } from "@/lib/partidos";
+import { NOMBRE_CONDICION, equipos, titulo } from "@/lib/partidos";
 import { NOMBRE_POSICION, nombreVisible } from "@/lib/plantilla";
 import { cn } from "@/lib/utils";
 import { borrarPartido } from "../acciones";
@@ -28,7 +28,23 @@ export async function generateMetadata({
   params,
 }: PageProps<"/partidos/[id]">): Promise<Metadata> {
   const partido = await cargarPartido((await params).id);
-  return { title: partido ? titulo(partido) : "Partido" };
+  if (!partido) {
+    return { title: "Partido" };
+  }
+  const [local, visitante] = equipos(partido);
+  const titular =
+    partido.estado === "jugado"
+      ? `${local.nombre} ${local.goles}-${visitante.goles} ${visitante.nombre}`
+      : titulo(partido);
+  const descripcion =
+    partido.estado === "jugado"
+      ? `Resultado, alineación y votaciones de la afición.${partido.competicion ? ` ${partido.competicion}.` : ""}`
+      : `${formatearFechaHora(partido.fecha_hora)}${partido.campo ? `, en ${partido.campo}` : ""}.`;
+  return {
+    title: titulo(partido),
+    description: descripcion,
+    openGraph: { title: titular, description: descripcion },
+  };
 }
 
 export default async function PaginaPartido({
