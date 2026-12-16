@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  CalendarPlus,
   ChevronLeft,
   ChevronRight,
   MapPin,
@@ -101,6 +102,16 @@ export default async function PaginaPartido({
                 : NOMBRE_CONDICION[partido.condicion]}
             </p>
           </div>
+
+          {partido.estado !== "jugado" && (
+            <Button asChild variant="outline" className="h-11">
+              {/* Un enlace normal: el archivo lo abre el calendario del móvil. */}
+              <a href={`/partidos/${partido.id}/calendario.ics`}>
+                <CalendarPlus aria-hidden />
+                Añadir a mi calendario
+              </a>
+            </Button>
+          )}
 
           {administrador && (
             <div className="flex flex-col gap-3">

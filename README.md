@@ -80,6 +80,10 @@ La base de datos cuida de que todo cuadre: un partido jugado tiene siempre los d
 
 Borrar un partido borra también su alineación y sus estadísticas.
 
+#### Calendario en el móvil
+
+En *Partidos*, el desplegable *Los partidos en tu calendario* suscribe al calendario con todos los partidos (`/calendario.ics`): *Suscribirme* (iPhone y Mac, con `webcal://`), *Google Calendar* (Android; si en el móvil no se abre, se hace una vez desde un ordenador) o *Copiar el enlace* para otra aplicación. Los cambios de hora, los aplazamientos y los resultados llegan solos, cuando el calendario vuelve a mirar (pide hacerlo cada 6 horas; cada aplicación decide). Cada partido sin jugar tiene además el botón *Añadir a mi calendario* (`/partidos/[id]/calendario.ics`). Cada partido dura dos horas en el calendario; los jugados llevan el resultado en el título y los aplazados salen como provisionales. El archivo lo genera `src/lib/calendario.ts` (con tests).
+
 #### Clasificación
 
 *Partidos* tiene dos pestañas: *Calendario* (los próximos partidos y los resultados) y *Clasificación* (`/partidos/clasificacion`), con la tabla de la liga: posición, equipo, puntos, jugados, ganados, empatados y perdidos, los últimos resultados (G, E o P, del más antiguo al más reciente, como los da la federación) y, si algún equipo la tiene, la sanción en puntos. El Atlético Trelle va destacado, y la franja de color de la federación se enseña en los colores del club con su leyenda (*Ascenso*, *Promoción*, *Descenso*). Debajo, la fecha de la última actualización y la fuente. Se puede ver la de temporadas anteriores con las flechas, si se guardó.
