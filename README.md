@@ -198,6 +198,29 @@ Los textos son un **borrador** redactado para esta aplicación: antes de abrirla
 
   Si algún día se añade algo de fuera (un vídeo de YouTube, estadísticas de visitas…), hay que permitirlo en la Content-Security-Policy o el navegador lo bloqueará.
 
+### Avisos en el móvil
+
+Cualquiera, con cuenta o sin ella, puede activar avisos en su móvil (página *Avisos*, enlazada en el pie, o la invitación que sale en el inicio hasta que se activan o se cierra). Hay cuatro tipos, y cada uno elige cuáles quiere:
+
+| Aviso | Cuándo | Al tocarlo |
+|---|---|---|
+| Votación abierta | Al registrarse la alineación (se abre la votación) | La votación del partido |
+| Ganadores | Al cerrarse la votación, si alguien votó | El inicio, con el sobre |
+| Noticia nueva | Al publicarse (las programadas, a su hora) | La noticia |
+| Recordatorio | En las 4 horas antes de cada partido | El partido |
+
+**Cómo funciona.** El navegador da una dirección y unas claves para mandarle avisos (*Web Push*), que se guardan sin nombre ni email en el esquema `privado` de Supabase (migración `0034_avisos.sql`): la API no lo enseña, cada navegador solo puede tocar su propia suscripción y solo se aceptan direcciones de los servicios de avisos de Chrome, Firefox, Safari y Edge. Una **tarea programada de Supabase** (`pg_cron` + `pg_net`) llama cada 10 minutos a `/api/avisos` con el secreto de los avisos; la aplicación mira qué toca avisar (`src/lib/avisos-envio.ts`), apunta cada aviso como enviado antes de mandarlo (así nunca se manda dos veces) y lo manda con `web-push` a quien lo quiera. Las suscripciones que el navegador ya no acepta se borran solas. El *service worker* (`public/sw.js`) solo recibe los avisos y abre la página al tocarlos: no guarda nada en caché. En el **iPhone** solo funcionan con la app instalada en la pantalla de inicio (iOS 16.4 o posterior); la página *Avisos* lo explica.
+
+**Ponerlos en marcha (una vez).**
+
+1. Aplicar la migración `0034` en Supabase (crea las tablas y el secreto de los avisos).
+2. En la app, *Gestión → Avisos en el móvil → Crear las claves*. Se crean en tu navegador: copia `NEXT_PUBLIC_VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` en Vercel → *Settings → Environment Variables*.
+3. En Supabase → *SQL Editor*, el SQL de configuración de los avisos: activa `pg_cron` y `pg_net`, programa la llamada cada 10 minutos y, al final, enseña el secreto. Cópialo en Vercel como `AVISOS_SECRETO`.
+4. En Vercel, *Deployments → el último → Redeploy* (la clave pública se mete en la app al compilar).
+5. Activa los avisos en tu móvil y, en *Gestión → Avisos en el móvil*, mándate uno de prueba. Ahí también se ve si falta algo y cuánta gente tiene cada aviso.
+
+Si cambias las claves, quien ya tuviera los avisos tiene que volver a activarlos. Para ver si la tarea programada llega bien: `select status_code, content::text from net._http_response order by created desc limit 5;` (tiene que salir 200).
+
 ### Al compartir un enlace
 
 Al pegar un enlace en WhatsApp (o en Telegram, redes...) sale una vista previa con imagen, generada por la propia app en los granates del club (`next/og`, con Inter de `src/assets/fuentes/`, licencia OFL):

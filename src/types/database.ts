@@ -477,6 +477,16 @@ export type Database = {
     Functions: {
       apuntar_intento: { Args: { p_accion: string; p_clave: string }; Returns: undefined };
       borrar_mi_cuenta: { Args: Record<PropertyKey, never>; Returns: undefined };
+      avisos_marcar_enviado: { Args: { p_clave: string; p_secreto: string }; Returns: boolean };
+      avisos_quitar_caducadas: { Args: { p_endpoints: string[]; p_secreto: string }; Returns: number };
+      avisos_resumen: {
+        Args: { p_secreto: string };
+        Returns: { suscripciones: number; tipo: string }[];
+      };
+      avisos_suscripciones: {
+        Args: { p_secreto: string; p_tipo: string };
+        Returns: { auth: string; endpoint: string; p256dh: string }[];
+      };
       consultar_votacion: {
         Args: { p_partido_id: string };
         Returns: {
@@ -510,6 +520,10 @@ export type Database = {
         }[];
       };
       guardar_alineacion: { Args: { p_filas: Json; p_partido_id: string }; Returns: undefined };
+      guardar_suscripcion_avisos: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_tipos: string[] | null };
+        Returns: undefined;
+      };
       guardar_clasificacion: { Args: { p_filas: Json; p_temporada: number }; Returns: undefined };
       inicio_temporada: { Args: { p_temporada: number }; Returns: string };
       intentos_agotados: { Args: { p_accion: string; p_clave: string }; Returns: boolean };
@@ -522,6 +536,7 @@ export type Database = {
           votos: number;
         }[];
       };
+      quitar_suscripcion_avisos: { Args: { p_endpoint: string }; Returns: undefined };
       resultados_votacion: {
         Args: { p_partido_id: string };
         Returns: {
@@ -531,6 +546,7 @@ export type Database = {
         }[];
       };
       votacion_abierta: { Args: { p_partido_id: string }; Returns: boolean };
+      tipos_suscripcion_avisos: { Args: { p_endpoint: string }; Returns: string[] | null };
       votar: {
         Args: {
           p_categoria: Database["public"]["Enums"]["categoria_votacion"];
