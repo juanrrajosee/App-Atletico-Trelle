@@ -1,4 +1,5 @@
 import {
+  BellRing,
   CalendarPlus,
   ChevronRight,
   CircleAlert,
@@ -95,6 +96,13 @@ export default async function PaginaAdministracion() {
           Producto
         </Atajo>
       </div>
+
+      <Button asChild variant="outline" className="h-11">
+        <Link href="/administracion/avisos">
+          <BellRing aria-hidden />
+          Avisos en el móvil
+        </Link>
+      </Button>
 
       {abiertas.map((partido) => (
         <AvisoVotacionCompacto key={partido.id} partido={partido} />

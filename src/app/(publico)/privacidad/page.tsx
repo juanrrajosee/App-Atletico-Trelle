@@ -12,7 +12,7 @@ export default async function PaginaPrivacidad() {
   const email = club.email_privacidad;
 
   return (
-    <PaginaLegal titulo="Política de privacidad" actualizada="19 de octubre de 2026">
+    <PaginaLegal titulo="Política de privacidad" actualizada="16 de diciembre de 2026">
       <p>
         Esta aplicación es del club y la puede usar cualquiera sin cuenta. Aquí
         se explica qué datos personales trata, para qué y qué derechos tienes.
@@ -41,6 +41,12 @@ export default async function PaginaPrivacidad() {
             <strong>Tus votos</strong>: a quién votas en cada partido. Solo se
             publican los totales; nadie, tampoco el club, puede ver a quién
             has votado tú.
+          </li>
+          <li>
+            <strong>Si activas los avisos en el móvil</strong> (con cuenta o
+            sin ella): la dirección que da tu navegador para mandarte avisos,
+            dos claves para cifrarlos y de qué los quieres. No guardamos tu
+            nombre ni tu email, ni lo relacionamos con tu cuenta.
           </li>
           <li>
             <strong>Una cookie de sesión</strong>, imprescindible para que
@@ -82,6 +88,11 @@ export default async function PaginaPrivacidad() {
             la foto se quita.
           </li>
           <li>
+            Mandarte los avisos que has pedido, porque los activas tú
+            (artículo 6.1.a del RGPD). Los quitas cuando quieras en la página
+            Avisos o desde los ajustes del móvil.
+          </li>
+          <li>
             Proteger las cuentas frente a quien intente adivinar contraseñas o
             abusar del envío de emails, por interés legítimo (artículo 6.1.f
             del RGPD).
@@ -94,7 +105,8 @@ export default async function PaginaPrivacidad() {
           Tus datos se guardan mientras tengas la cuenta. Si la borras, tus
           votos siguen contando en los resultados, pero ya sin ninguna
           relación contigo. Las huellas de los intentos de entrar se borran al
-          día siguiente.
+          día siguiente. Los datos de los avisos, hasta que los quites (o tu
+          navegador deje de aceptarlos: entonces se borran solos).
         </p>
       </Apartado>
 
@@ -107,6 +119,11 @@ export default async function PaginaPrivacidad() {
         <ul>
           <li>Supabase: base de datos, cuentas y fotos de la tienda.</li>
           <li>Vercel: alojamiento de la aplicación y contador de visitas.</li>
+          <li>
+            El servicio de avisos de tu navegador (Google, Mozilla, Apple o
+            Microsoft, según cuál uses): lleva los avisos hasta tu móvil. Van
+            cifrados: no pueden leerlos.
+          </li>
           <li>
             Google (Gmail): envía, desde la cuenta de correo del club, los
             emails de confirmación y de cambio de contraseña.
