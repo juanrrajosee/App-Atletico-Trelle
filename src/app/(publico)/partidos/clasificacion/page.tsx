@@ -1,7 +1,11 @@
+import { Pencil } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { TablaLiga } from "@/components/partidos/tabla-liga";
 import { PestanasPartidos } from "@/components/pestanas";
 import { SelectorTemporada } from "@/components/selector-temporada";
+import { Button } from "@/components/ui/button";
+import { esAdministrador, obtenerUsuarioActual } from "@/lib/auth";
 import { formatearFecha } from "@/lib/fechas";
 import { nombreTemporada, temporadaPedida } from "@/lib/temporadas";
 import { cargarClasificacionLiga } from "../datos";
@@ -9,13 +13,20 @@ import { cargarClasificacionLiga } from "../datos";
 export const metadata: Metadata = {
   title: "Clasificación",
   description: "La clasificación de la liga del Atlético Trelle.",
+  openGraph: {
+    title: "Clasificación · Atlético Trelle",
+    description: "La clasificación de la liga del Atlético Trelle.",
+  },
 };
 
 export default async function PaginaClasificacion({
   searchParams,
 }: PageProps<"/partidos/clasificacion">) {
   const temporada = temporadaPedida((await searchParams).temporada);
-  const filas = await cargarClasificacionLiga(temporada);
+  const [filas, usuario] = await Promise.all([
+    cargarClasificacionLiga(temporada),
+    obtenerUsuarioActual(),
+  ]);
 
   // Se copia entera de una vez: la fecha de la fila más reciente es la de
   // la última actualización.
@@ -38,6 +49,15 @@ export default async function PaginaClasificacion({
         </div>
         <SelectorTemporada temporada={temporada} ruta="/partidos/clasificacion" />
       </div>
+
+      {esAdministrador(usuario) && (
+        <Button asChild variant="outline" className="h-11 w-fit">
+          <Link href={`/partidos/clasificacion/editar?temporada=${temporada}`}>
+            <Pencil aria-hidden />
+            Editar clasificación
+          </Link>
+        </Button>
+      )}
 
       {filas.length === 0 ? (
         <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">

@@ -17,7 +17,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/**
+ * La dirección de la web, para los enlaces completos que piden las vistas
+ * previas al compartir (la imagen, sobre todo). En Vercel, la de producción;
+ * en el ordenador, la local.
+ */
+const URL_SITIO = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(URL_SITIO),
   title: {
     default: "Atlético Trelle",
     template: "%s · Atlético Trelle",
@@ -27,6 +37,13 @@ export const metadata: Metadata = {
   // Al instalarla en el móvil (ver src/app/manifest.ts): el nombre bajo el
   // icono y la barra de estado del iPhone en blanco, como la cabecera.
   applicationName: "Atlético Trelle",
+  // La vista previa al compartir un enlace (WhatsApp...). La imagen la pone
+  // cada página con su opengraph-image (o la general, app/opengraph-image).
+  openGraph: {
+    siteName: "Atlético Trelle",
+    locale: "es_ES",
+    type: "website",
+  },
   appleWebApp: {
     capable: true,
     title: "Atlético Trelle",

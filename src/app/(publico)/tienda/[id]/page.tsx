@@ -33,7 +33,8 @@ export async function generateMetadata({
       description: producto.descripcion ?? undefined,
       siteName: "Atlético Trelle",
       locale: "es_ES",
-      images: producto.fotos.length > 0 ? producto.fotos.map(urlFoto) : undefined,
+      // Sin fotos, la imagen general del club (app/opengraph-image).
+      images: producto.fotos.length > 0 ? producto.fotos.map(urlFoto) : ["/opengraph-image"],
     },
   };
 }

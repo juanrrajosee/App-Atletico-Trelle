@@ -80,11 +80,15 @@ La base de datos cuida de que todo cuadre: un partido jugado tiene siempre los d
 
 Borrar un partido borra también su alineación y sus estadísticas.
 
+#### Calendario en el móvil
+
+En *Partidos*, el desplegable *Los partidos en tu calendario* suscribe al calendario con todos los partidos (`/calendario.ics`): *Suscribirme* (iPhone y Mac, con `webcal://`), *Google Calendar* (Android; si en el móvil no se abre, se hace una vez desde un ordenador) o *Copiar el enlace* para otra aplicación. Los cambios de hora, los aplazamientos y los resultados llegan solos, cuando el calendario vuelve a mirar (pide hacerlo cada 6 horas; cada aplicación decide). Cada partido sin jugar tiene además el botón *Añadir a mi calendario* (`/partidos/[id]/calendario.ics`). Cada partido dura dos horas en el calendario; los jugados llevan el resultado en el título y los aplazados salen como provisionales. El archivo lo genera `src/lib/calendario.ts` (con tests).
+
 #### Clasificación
 
 *Partidos* tiene dos pestañas: *Calendario* (los próximos partidos y los resultados) y *Clasificación* (`/partidos/clasificacion`), con la tabla de la liga: posición, equipo, puntos, jugados, ganados, empatados y perdidos, los últimos resultados (G, E o P, del más antiguo al más reciente, como los da la federación) y, si algún equipo la tiene, la sanción en puntos. El Atlético Trelle va destacado, y la franja de color de la federación se enseña en los colores del club con su leyenda (*Ascenso*, *Promoción*, *Descenso*). Debajo, la fecha de la última actualización y la fuente. Se puede ver la de temporadas anteriores con las flechas, si se guardó.
 
-No se calcula con nuestros partidos (solo tenemos los del Trelle): se copia de la web de la FGF después de cada jornada, una fila por equipo y temporada, en la tabla `clasificacion` (migración `0031_clasificacion.sql`). Cualquiera la lee y solo el administrador la cambia. La base de datos comprueba que no se repitan posiciones ni equipos en una temporada, que ganados, empatados y perdidos sumen los jugados y que los últimos resultados sean solo G, E o P. De momento no hay formulario: se actualiza con un script SQL que borra la de la temporada y la vuelve a meter entera.
+No se calcula con nuestros partidos (solo tenemos los del Trelle): se copia de la web de la FGF después de cada jornada, una fila por equipo y temporada, en la tabla `clasificacion` (migración `0031_clasificacion.sql`). Cualquiera la lee y solo el administrador la cambia. La base de datos comprueba que no se repitan posiciones ni equipos en una temporada, que ganados, empatados y perdidos sumen los jugados y que los últimos resultados sean solo G, E o P. El administrador la actualiza desde la propia aplicación, con el botón *Editar clasificación* (`/partidos/clasificacion/editar`): una tarjeta por equipo, en el orden de la federación (se mueve con las flechas, o con *Ordenar por puntos* para empezar), donde se escriben los ganados, empatados, perdidos y la sanción; los puntos y los partidos jugados salen solos. Los últimos resultados se marcan tocando cada hueco (G, E, P o nada) y la franja de color se elige en una lista. Se guarda entera de una vez con `guardar_clasificacion()` (migración `0033_guardar_clasificacion.sql`), que sustituye la de la temporada en una sola transacción y calcula ella misma los puntos y los jugados.
 
 ### Diseño
 
@@ -193,6 +197,16 @@ Los textos son un **borrador** redactado para esta aplicación: antes de abrirla
   - *X-Frame-Options*, *X-Content-Type-Options*, *Referrer-Policy*, *Permissions-Policy* (sin cámara, micrófono ni ubicación), *Strict-Transport-Security* y *Cross-Origin-Opener-Policy*, en `next.config.ts`, que además quita la cabecera *X-Powered-By*.
 
   Si algún día se añade algo de fuera (un vídeo de YouTube, estadísticas de visitas…), hay que permitirlo en la Content-Security-Policy o el navegador lo bloqueará.
+
+### Al compartir un enlace
+
+Al pegar un enlace en WhatsApp (o en Telegram, redes...) sale una vista previa con imagen, generada por la propia app en los granates del club (`next/og`, con Inter de `src/assets/fuentes/`, licencia OFL):
+
+- **Un partido** (`/partidos/[id]`): los dos equipos con el escudo, el resultado (o la hora y el campo si aún no se ha jugado, o *Aplazado*), quién marcó y, con la votación cerrada, el MVP de la afición. El título de la vista previa lleva el resultado («Atlético Trelle 11-0 C.D. Palmes»).
+- **La clasificación** (`/partidos/clasificacion`): la tabla de la temporada, con el Trelle destacado.
+- **Cualquier otra página**: el escudo y el nombre del club (`src/app/opengraph-image.tsx`). Las noticias y los productos con foto usan su foto; sin foto, esta.
+
+La dirección completa de las imágenes sale de `VERCEL_PROJECT_PRODUCTION_URL`, que pone Vercel (en el ordenador, `localhost:3000`). WhatsApp guarda la vista previa de cada enlace un tiempo: si se comparte antes del resultado, puede seguir enseñando la de antes. El escudo original es de 150 píxeles: con uno de más resolución, las imágenes saldrían más nítidas.
 
 ### Navegación
 

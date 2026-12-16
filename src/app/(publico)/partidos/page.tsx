@@ -2,9 +2,11 @@ import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ListaPartidos } from "@/components/partidos/lista-partidos";
+import { SuscripcionCalendario } from "@/components/partidos/suscripcion-calendario";
 import { PestanasPartidos } from "@/components/pestanas";
 import { Button } from "@/components/ui/button";
 import { esAdministrador, obtenerUsuarioActual } from "@/lib/auth";
+import { origenDeLaPeticion } from "@/lib/calendario-partidos";
 import { cargarPartidos } from "./datos";
 
 export const metadata: Metadata = {
@@ -49,6 +51,8 @@ export default async function PaginaPartidos() {
           Todavía no hay partidos en el calendario.
         </p>
       )}
+
+      {partidos.length > 0 && <SuscripcionCalendario origen={await origenDeLaPeticion()} />}
 
       {/* En el ordenador, los próximos y los resultados lado a lado. */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">

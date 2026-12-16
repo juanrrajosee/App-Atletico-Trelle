@@ -32,7 +32,8 @@ export async function generateMetadata({
       locale: "es_ES",
       publishedTime: noticia.publicada_en ?? undefined,
       modifiedTime: noticia.actualizado_en,
-      images: noticia.foto ? [urlFotoNoticia(noticia.foto)] : undefined,
+      // Sin foto, la imagen general del club (app/opengraph-image).
+      images: noticia.foto ? [urlFotoNoticia(noticia.foto)] : ["/opengraph-image"],
     },
   };
 }
