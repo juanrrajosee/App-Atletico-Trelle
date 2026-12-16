@@ -71,6 +71,9 @@ export default async function LayoutPublico({ children }: LayoutProps<"/">) {
           abajo. */}
       <footer className="mx-auto w-full max-w-2xl px-4 pt-12 pb-24 lg:max-w-5xl lg:pb-8">
         <div className="flex justify-center gap-4 border-t pt-4 text-xs text-muted-foreground">
+          <Link href="/avisos" className="underline-offset-4 hover:underline">
+            Avisos
+          </Link>
           <Link href="/privacidad" className="underline-offset-4 hover:underline">
             Privacidad
           </Link>

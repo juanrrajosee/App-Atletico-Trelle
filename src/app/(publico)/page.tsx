@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { BannerAvisos } from "@/components/avisos/banner-avisos";
 import { Escudo } from "@/components/escudo";
 import { ListaNoticias } from "@/components/noticias/lista-noticias";
 import { Racha } from "@/components/partidos/racha";
@@ -81,6 +82,8 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/">) {
           goleadores={goleadores[indice]}
         />
       ))}
+
+      <BannerAvisos />
 
       {podios.map(({ partido, puestos }) => {
         const [local, visitante] = equipos(partido);
