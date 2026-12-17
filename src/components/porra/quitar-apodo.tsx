@@ -13,10 +13,12 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { DIAS_CAMBIO_APODO } from "@/lib/porra";
 
 /**
  * Para el administrador: quitar un apodo de la clasificación (por ejemplo,
- * si es ofensivo). Esa persona deja de salir hasta que elija otro.
+ * si es ofensivo). Esa persona deja de salir y no puede elegir otro hasta
+ * dentro de 7 días.
  */
 export function QuitarApodo({
   apodo,
@@ -39,8 +41,8 @@ export function QuitarApodo({
         <AlertDialogHeader>
           <AlertDialogTitle>¿Quitar el apodo «{apodo}»?</AlertDialogTitle>
           <AlertDialogDescription>
-            Deja de salir en la clasificación. Sus apuestas se guardan, y vuelve a salir si elige
-            otro apodo.
+            Deja de salir en la clasificación y no podrá elegir otro apodo hasta dentro de{" "}
+            {DIAS_CAMBIO_APODO} días. Sus apuestas se guardan, y vuelve a salir cuando elija otro.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (
