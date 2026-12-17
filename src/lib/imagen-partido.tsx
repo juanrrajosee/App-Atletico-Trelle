@@ -112,7 +112,7 @@ function Lado({ equipo }: { equipo: Equipo }) {
         width: 300,
       }}
     >
-      {equipo.esTrelle ? <Escudo tamano={170} /> : <EscudoRival tamano={170} />}
+      {equipo.esTrelle ? <Escudo tamano={170} /> : <EscudoRival nombre={equipo.nombre} tamano={170} />}
       <div
         style={{
           display: "flex",

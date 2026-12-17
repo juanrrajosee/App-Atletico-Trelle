@@ -1,6 +1,7 @@
 import { ChevronRight, Shield } from "lucide-react";
 import Link from "next/link";
 import { Escudo } from "@/components/escudo";
+import { EscudoRival } from "@/components/escudo-rival";
 import {
   formatearFechaCorta,
   formatearHora,
@@ -82,7 +83,7 @@ function FilaPartido({ partido }: { partido: Partido }) {
   );
 }
 
-/** Un equipo con su escudo (del rival, uno genérico) y sus goles. */
+/** Un equipo con su escudo (si del rival no lo hay, uno genérico) y sus goles. */
 function LineaEquipo({ equipo }: { equipo: Equipo }) {
   return (
     <p className="flex items-center justify-between gap-3">
@@ -90,9 +91,15 @@ function LineaEquipo({ equipo }: { equipo: Equipo }) {
         {equipo.esTrelle ? (
           <Escudo tamano={20} decorativo />
         ) : (
-          <Shield
-            className="size-5 shrink-0 p-0.5 text-muted-foreground"
-            aria-hidden
+          <EscudoRival
+            nombre={equipo.nombre}
+            tamano={20}
+            sinEscudo={
+              <Shield
+                className="size-5 shrink-0 p-0.5 text-muted-foreground"
+                aria-hidden
+              />
+            }
           />
         )}
         <span

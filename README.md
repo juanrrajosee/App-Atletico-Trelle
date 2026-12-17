@@ -80,6 +80,10 @@ La base de datos cuida de que todo cuadre: un partido jugado tiene siempre los d
 
 Borrar un partido borra también su alineación y sus estadísticas.
 
+#### Escudos de los rivales
+
+Los partidos, el marcador del inicio, la clasificación y las imágenes al compartir llevan el escudo de cada rival. Están en `src/assets/escudos/` (PNG con el fondo quitado, cuadrados) y se eligen por el nombre: `src/lib/escudos-rivales.ts` busca una palabra que distinga al equipo («cenlle», «barra de mino»...) sin mirar tildes, mayúsculas ni puntos, así que vale para «C.D. CENLLE» de la federación y para «C.D. Cenlle» del partido. Si un rival no tiene escudo, sale uno genérico. Para añadir uno: la imagen en esa carpeta, una línea en `escudos-rivales.ts` y otra en `src/components/escudo-rival.tsx` (los tests comprueban que cada uno tenga su imagen). Ahora faltan el Atlético Coles y el Maside F.C. (Copa).
+
 #### Calendario en el móvil
 
 En *Partidos*, el desplegable *Los partidos en tu calendario* suscribe al calendario con todos los partidos (`/calendario.ics`): *Suscribirme* (iPhone y Mac, con `webcal://`), *Google Calendar* (Android; si en el móvil no se abre, se hace una vez desde un ordenador) o *Copiar el enlace* para otra aplicación. Los cambios de hora, los aplazamientos y los resultados llegan solos, cuando el calendario vuelve a mirar (pide hacerlo cada 6 horas; cada aplicación decide). Cada partido sin jugar tiene además el botón *Añadir a mi calendario* (`/partidos/[id]/calendario.ics`). Cada partido dura dos horas en el calendario; los jugados llevan el resultado en el título y los aplazados salen como provisionales. El archivo lo genera `src/lib/calendario.ts` (con tests).
@@ -225,8 +229,8 @@ Si cambias las claves, quien ya tuviera los avisos tiene que volver a activarlos
 
 Al pegar un enlace en WhatsApp (o en Telegram, redes...) sale una vista previa con imagen, generada por la propia app en los granates del club (`next/og`, con Inter de `src/assets/fuentes/`, licencia OFL):
 
-- **Un partido** (`/partidos/[id]`): los dos equipos con el escudo, el resultado (o la hora y el campo si aún no se ha jugado, o *Aplazado*), quién marcó y, con la votación cerrada, el MVP de la afición. El título de la vista previa lleva el resultado («Atlético Trelle 11-0 C.D. Palmes»).
-- **La clasificación** (`/partidos/clasificacion`): la tabla de la temporada, con el Trelle destacado.
+- **Un partido** (`/partidos/[id]`): los dos equipos con su escudo, el resultado (o la hora y el campo si aún no se ha jugado, o *Aplazado*), quién marcó y, con la votación cerrada, el MVP de la afición. El título de la vista previa lleva el resultado («Atlético Trelle 11-0 C.D. Palmes»).
+- **La clasificación** (`/partidos/clasificacion`): la tabla de la temporada, con los escudos y el Trelle destacado.
 - **Cualquier otra página**: el escudo y el nombre del club (`src/app/opengraph-image.tsx`). Las noticias y los productos con foto usan su foto; sin foto, esta.
 
 La dirección completa de las imágenes sale de `VERCEL_PROJECT_PRODUCTION_URL`, que pone Vercel (en el ordenador, `localhost:3000`). WhatsApp guarda la vista previa de cada enlace un tiempo: si se comparte antes del resultado, puede seguir enseñando la de antes. El escudo original es de 150 píxeles: con uno de más resolución, las imágenes saldrían más nítidas.

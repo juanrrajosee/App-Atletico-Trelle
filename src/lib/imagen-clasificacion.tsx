@@ -1,7 +1,7 @@
 import "server-only";
 
 import { esEquipoTrelle, type FilaLiga } from "@/lib/clasificacion";
-import { Escudo, GRANATE, Marco } from "@/lib/imagen-compartir";
+import { ESCUDO, Escudo, GRANATE, Marco, datosEscudoRival } from "@/lib/imagen-compartir";
 import { nombreTemporada } from "@/lib/temporadas";
 
 /** Cuántos equipos caben: con más, se enseñan los primeros. */
@@ -15,7 +15,7 @@ const COLOR_ZONA: Record<string, string> = {
 
 /**
  * El dibujo de la imagen de la clasificación: la tabla de la temporada, con
- * el Atlético Trelle destacado en blanco.
+ * los escudos que tenemos y el Atlético Trelle destacado en blanco.
  */
 export function ImagenClasificacion({
   temporada,
@@ -55,13 +55,14 @@ export function ImagenClasificacion({
               paddingBottom: 4,
             }}
           >
-            <span style={{ width: 64 }} />
+            <span style={{ width: 64 + alto + 12 }} />
             <span style={{ flex: 1 }}>Equipo</span>
             <span style={{ width: 90, justifyContent: "flex-end", display: "flex" }}>Pts</span>
             <span style={{ width: 90, justifyContent: "flex-end", display: "flex" }}>J</span>
           </div>
           {filas.map((fila) => {
             const trelle = esEquipoTrelle(fila.equipo);
+            const escudo = trelle ? ESCUDO : datosEscudoRival(fila.equipo);
             return (
               <div
                 key={fila.id}
@@ -86,6 +87,21 @@ export function ImagenClasificacion({
                   }}
                 />
                 <span style={{ width: 44, display: "flex" }}>{fila.posicion}</span>
+                <span
+                  style={{
+                    width: alto,
+                    height: alto,
+                    marginRight: 12,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {escudo && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={escudo} width={alto - 6} height={alto - 6} alt="" />
+                  )}
+                </span>
                 <span style={{ flex: 1, display: "flex" }}>{fila.equipo}</span>
                 <span
                   style={{ width: 90, justifyContent: "flex-end", display: "flex", fontWeight: 900 }}

@@ -4,6 +4,11 @@ import { CABECERAS_SEGURIDAD } from "./src/lib/seguridad";
 const nextConfig: NextConfig = {
   // No decir con qué está hecha la app (cabecera X-Powered-By: Next.js).
   poweredByHeader: false,
+  // Las imágenes para compartir leen los escudos de los rivales del disco, y
+  // con el nombre del archivo variable el servidor no sabría que hacen falta.
+  outputFileTracingIncludes: {
+    "/**": ["./src/assets/escudos/*.png"],
+  },
   // Cabeceras de seguridad en todas las respuestas. La Content-Security-Policy
   // la pone el proxy, porque cambia en cada petición.
   async headers() {

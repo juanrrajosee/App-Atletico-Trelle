@@ -1,5 +1,6 @@
 import { Shield } from "lucide-react";
 import { Escudo } from "@/components/escudo";
+import { EscudoRival } from "@/components/escudo-rival";
 import { formatearHora } from "@/lib/fechas";
 import { equipos, type Equipo, type Partido } from "@/lib/partidos";
 import { cn } from "@/lib/utils";
@@ -48,8 +49,8 @@ export function Marcador({
 }
 
 /**
- * El escudo y el nombre de un equipo. Del rival no hay escudo: se pone uno
- * genérico del mismo tamaño para que los dos lados queden iguales.
+ * El escudo y el nombre de un equipo. Si del rival no tenemos escudo, se
+ * pone uno genérico del mismo tamaño para que los dos lados queden iguales.
  */
 function NombreEquipo({ equipo, grande }: { equipo: Equipo; grande: boolean }) {
   const tamano = grande ? 64 : 48;
@@ -58,13 +59,19 @@ function NombreEquipo({ equipo, grande }: { equipo: Equipo; grande: boolean }) {
       {equipo.esTrelle ? (
         <Escudo tamano={tamano} decorativo />
       ) : (
-        <span
-          className="flex items-center justify-center rounded-full bg-muted text-muted-foreground"
-          style={{ width: tamano, height: tamano }}
-          aria-hidden
-        >
-          <Shield className="size-1/2" />
-        </span>
+        <EscudoRival
+          nombre={equipo.nombre}
+          tamano={tamano}
+          sinEscudo={
+            <span
+              className="flex items-center justify-center rounded-full bg-muted text-muted-foreground"
+              style={{ width: tamano, height: tamano }}
+              aria-hidden
+            >
+              <Shield className="size-1/2" />
+            </span>
+          }
+        />
       )}
       <p
         className={cn(
