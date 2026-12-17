@@ -16,6 +16,7 @@ Cualquiera puede abrir la aplicación y ver cuándo juega el equipo, cómo qued�
 | Calendario y resultados, con la edición del partido (resultado, alineación y estadísticas) | Hecho |
 | Clasificación de la liga, copiada a mano de la FGF | Hecho |
 | Votaciones por partido y rankings por categoría | Hecho |
+| Porra del resultado de los partidos de liga, con clasificación por apodos | Hecho |
 | Estadísticas de la temporada: balance del equipo, clasificaciones y ficha de cada jugador | Hecho |
 | Noticias, con borradores, y su escritura por el administrador | Hecho |
 | El club: historia, la de Trelle, directiva, cuerpo técnico y contacto, y su edición por el administrador | Hecho |
@@ -126,6 +127,14 @@ Después de cada partido, la afición vota en tres categorías:
 - **Privacidad:** nadie, tampoco el administrador, puede ver a quién ha votado cada cuenta: solo se publican los totales. Si se borra una cuenta, sus votos siguen contando, ya sin dueño.
 
 Todas estas reglas las impone la base de datos, no solo la pantalla.
+
+### Porra
+
+En *Partidos → Porra* (`/partidos/porra`), los aficionados con cuenta adivinan el resultado de los **partidos de liga** (los de Copa no tienen porra). Para jugar se elige un **apodo**, aceptando que salga en la clasificación: es lo único que se publica (ni el nombre ni el email). Se puede apostar en los tres próximos partidos con los botones − y + de cada equipo, y cambiar la apuesta hasta que empieza el partido. **3 puntos** por el resultado exacto y **1** por acertar quién gana o el empate. La clasificación de la temporada ordena por puntos y, con empate, por resultados clavados (los empatados en las dos cosas comparten puesto); debajo de cada apodo salen sus exactos y sus aciertos.
+
+En la página de cada partido de liga hay un apartado *La porra*: mientras está abierta, cuántos han apostado y la apuesta de quien mira; desde que empieza, cómo se repartieron (victoria, empate o derrota); ya jugado, quién lo clavó y los puntos de quien mira. En el inicio, el próximo partido de liga lleva el enlace *Haz tu porra*.
+
+Todas las reglas están en la base de datos (migración `0035_porra.sql`): tablas `apodos_porra` y `pronosticos` con RLS (cada cuenta solo ve lo suyo), `guardar_apodo_porra()` y `guardar_pronostico()` con mensajes claros, y `resumen_porra()` y `clasificacion_porra()`, que publican solo totales y apodos. El administrador puede **quitar un apodo** desde la clasificación (por ejemplo, si es ofensivo): esa cuenta deja de salir hasta que elija otro. Al borrar una cuenta se borran su apodo y sus apuestas. Las mismas reglas, para la pantalla, en `src/lib/porra.ts` (con tests).
 
 ### Estadísticas
 
@@ -364,15 +373,17 @@ src/
 │   │   ├── cuenta/        # Mi cuenta: contraseña, salir y borrar la cuenta
 │   │   ├── estadisticas/  # Balance del equipo y clasificaciones de la temporada
 │   │   ├── noticias/      # Noticias, y su escritura y publicación (administrador)
-│   │   ├── partidos/      # Calendario y resultados, y alta, edición y alineación (administrador)
+│   │   ├── partidos/      # Calendario y resultados, clasificación, porra, y alta, edición y alineación (administrador)
 │   │   ├── plantilla/     # Plantilla y ficha de cada jugador con sus estadísticas y foto; alta, edición y baja (administrador)
 │   │   ├── privacidad/    # Política de privacidad
 │   │   ├── tienda/        # Productos y pedir presupuesto, y su gestión con fotos (administrador)
 │   │   └── votaciones/    # Votar, resultados y ranking de la temporada
 │   └── auth/              # Vuelta de los enlaces de email y de Google
 ├── components/
-│   ├── noticias/          # Lista de noticias
+│   ├── estadisticas/      # Récords de la temporada
+│   ├── noticias/          # Lista y carrusel de noticias
 │   ├── partidos/          # Marcador, tarjeta, lista y etiqueta de los partidos
+│   ├── porra/             # Apodo, apuesta con − y +, clasificación y quitar apodo
 │   ├── plantilla/         # Piezas compartidas de la plantilla (dorsal, foto del jugador y etiqueta de estado)
 │   ├── tienda/            # Portada de un producto y galería de sus fotos
 │   ├── ui/                # Componentes de shadcn/ui

@@ -12,7 +12,7 @@ export default async function PaginaPrivacidad() {
   const email = club.email_privacidad;
 
   return (
-    <PaginaLegal titulo="Política de privacidad" actualizada="16 de diciembre de 2026">
+    <PaginaLegal titulo="Política de privacidad" actualizada="17 de diciembre de 2026">
       <p>
         Esta aplicación es del club y la puede usar cualquiera sin cuenta. Aquí
         se explica qué datos personales trata, para qué y qué derechos tienes.
@@ -41,6 +41,13 @@ export default async function PaginaPrivacidad() {
             <strong>Tus votos</strong>: a quién votas en cada partido. Solo se
             publican los totales; nadie, tampoco el club, puede ver a quién
             has votado tú.
+          </li>
+          <li>
+            <strong>Si juegas a la porra</strong>: el apodo que eliges y el
+            resultado que apuestas en cada partido. En la clasificación solo
+            salen tu apodo y tus puntos; nadie más ve tus apuestas, y de cada
+            partido solo se publica cuántos apostaron, cómo se repartieron y
+            los apodos de quienes clavaron el resultado.
           </li>
           <li>
             <strong>Si activas los avisos en el móvil</strong> (con cuenta o
@@ -88,6 +95,12 @@ export default async function PaginaPrivacidad() {
             la foto se quita.
           </li>
           <li>
+            Que juegues a la porra y publicar tu apodo y tus puntos en su
+            clasificación, porque lo aceptas expresamente al elegir el apodo
+            (artículo 6.1.a del RGPD). Si dejas de querer salir, cambia el
+            apodo o borra tu cuenta.
+          </li>
+          <li>
             Mandarte los avisos que has pedido, porque los activas tú
             (artículo 6.1.a del RGPD). Los quitas cuando quieras en la página
             Avisos o desde los ajustes del móvil.
@@ -104,7 +117,8 @@ export default async function PaginaPrivacidad() {
         <p>
           Tus datos se guardan mientras tengas la cuenta. Si la borras, tus
           votos siguen contando en los resultados, pero ya sin ninguna
-          relación contigo. Las huellas de los intentos de entrar se borran al
+          relación contigo; tu apodo y tus apuestas de la porra, en cambio,
+          se borran. Las huellas de los intentos de entrar se borran al
           día siguiente. Los datos de los avisos, hasta que los quites (o tu
           navegador deje de aceptarlos: entonces se borran solos).
         </p>
