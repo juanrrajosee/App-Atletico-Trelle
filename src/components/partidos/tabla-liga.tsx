@@ -1,3 +1,6 @@
+import { Shield } from "lucide-react";
+import { Escudo } from "@/components/escudo";
+import { EscudoRival } from "@/components/escudo-rival";
 import {
   COLOR_ZONA,
   NOMBRE_RESULTADO,
@@ -46,8 +49,9 @@ function Ultimos({ ultimos }: { ultimos: string }) {
 const CELDA_NUMERO = "px-1.5 py-2.5 text-center tabular-nums sm:px-2";
 
 /**
- * La clasificación de la liga: posición, equipo, puntos y partidos jugados,
- * ganados, empatados y perdidos, más los últimos resultados. El Atlético
+ * La clasificación de la liga: posición, equipo (con su escudo, si lo
+ * tenemos), puntos y partidos jugados, ganados, empatados y perdidos, más
+ * los últimos resultados. El Atlético
  * Trelle va destacado. En el móvil, los últimos resultados van debajo del
  * nombre del equipo; en el ordenador, en su columna.
  */
@@ -134,13 +138,29 @@ export function TablaLiga({ filas }: { filas: FilaLiga[] }) {
                   </td>
                   <th scope="row" className="px-1.5 py-2.5 text-left font-[inherit]">
                     <span className="flex flex-col gap-1.5">
-                      <span
-                        className={cn(
-                          "break-words leading-snug",
-                          trelle && "text-acento",
+                      <span className="flex items-center gap-2">
+                        {trelle ? (
+                          <Escudo tamano={20} decorativo />
+                        ) : (
+                          <EscudoRival
+                            nombre={fila.equipo}
+                            tamano={20}
+                            sinEscudo={
+                              <Shield
+                                className="size-5 shrink-0 p-0.5 text-muted-foreground"
+                                aria-hidden
+                              />
+                            }
+                          />
                         )}
-                      >
-                        {fila.equipo}
+                        <span
+                          className={cn(
+                            "min-w-0 break-words leading-snug",
+                            trelle && "text-acento",
+                          )}
+                        >
+                          {fila.equipo}
+                        </span>
                       </span>
                       <span className="lg:hidden">
                         <Ultimos ultimos={fila.ultimos} />

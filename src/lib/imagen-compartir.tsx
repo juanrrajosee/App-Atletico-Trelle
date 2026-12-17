@@ -3,6 +3,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ReactNode } from "react";
+import { ESCUDOS_RIVALES, escudoRival } from "@/lib/escudos-rivales";
 
 /**
  * Lo común de las imágenes que salen al compartir un enlace (WhatsApp,
@@ -31,6 +32,23 @@ export const FUENTES = [
 
 /** El escudo, para meterlo en la imagen sin pedirlo por la red. */
 export const ESCUDO = `data:image/png;base64,${escudo.toString("base64")}`;
+
+// Los de los rivales, igual. Son pocos y pequeños: se leen todos de una vez.
+// (next.config.ts se encarga de que la carpeta llegue al servidor.)
+const ESCUDOS_RIVALES_DATOS = new Map(
+  await Promise.all(
+    ESCUDOS_RIVALES.map(async ({ escudo: nombre }) => {
+      const imagen = await readFile(join(carpeta, "escudos", `${nombre}.png`));
+      return [nombre, `data:image/png;base64,${imagen.toString("base64")}`] as const;
+    }),
+  ),
+);
+
+/** El escudo de un rival, listo para la imagen, o null si no lo tenemos. */
+export function datosEscudoRival(nombre: string) {
+  const escudo = escudoRival(nombre);
+  return escudo ? (ESCUDOS_RIVALES_DATOS.get(escudo) ?? null) : null;
+}
 
 /** El fondo de todas: los dos granates en diagonal, el texto en blanco. */
 export function Marco({ children }: { children: ReactNode }) {
@@ -74,10 +92,30 @@ export function Escudo({ tamano }: { tamano: number }) {
 }
 
 /**
- * El escudo del rival, que no tenemos: un escudo genérico del mismo tamaño,
- * para que los dos lados queden iguales.
+ * El escudo del rival en un círculo blanco, como el del club. Si no lo
+ * tenemos, uno genérico del mismo tamaño, para que los dos lados queden
+ * iguales.
  */
-export function EscudoRival({ tamano }: { tamano: number }) {
+export function EscudoRival({ nombre, tamano }: { nombre: string; tamano: number }) {
+  const datos = datosEscudoRival(nombre);
+  if (datos) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: tamano,
+          height: tamano,
+          borderRadius: tamano,
+          background: "#ffffff",
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={datos} width={tamano * 0.72} height={tamano * 0.72} alt="" />
+      </div>
+    );
+  }
   return (
     <div
       style={{
