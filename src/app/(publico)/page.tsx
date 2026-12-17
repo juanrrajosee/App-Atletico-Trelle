@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BannerAvisos } from "@/components/avisos/banner-avisos";
 import { Escudo } from "@/components/escudo";
 import { PartidoDestacado } from "@/components/inicio/partido-destacado";
-import { ListaNoticias } from "@/components/noticias/lista-noticias";
+import { CarruselNoticias } from "@/components/noticias/carrusel-noticias";
 import { Racha } from "@/components/partidos/racha";
 import { TarjetaPartido } from "@/components/partidos/tarjeta-partido";
 import { Button } from "@/components/ui/button";
@@ -45,7 +45,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/">) {
     cargarVotacionesAbiertas(),
     cargarPodios(),
     // Solo las publicadas, también para el administrador.
-    cargarNoticias(false, 3),
+    cargarNoticias(false, 5),
     cargarPartidos(),
   ]);
   const racha = ultimosResultados(partidos, temporadaActual());
@@ -187,7 +187,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/">) {
             <h2 id="titulo-noticias" className={cn(TITULO_SECCION, "mb-4")}>
               Últimas noticias
             </h2>
-            <ListaNoticias noticias={noticias} />
+            <CarruselNoticias noticias={noticias} />
             <Link
               href="/noticias"
               className="mt-2 flex h-11 items-center justify-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
