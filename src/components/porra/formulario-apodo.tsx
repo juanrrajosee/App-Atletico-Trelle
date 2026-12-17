@@ -6,7 +6,7 @@ import type { EstadoPorra } from "@/app/(publico)/partidos/porra/acciones";
 import { CampoFormulario } from "@/components/campo-formulario";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LONGITUD_APODO } from "@/lib/porra";
+import { DIAS_CAMBIO_APODO, LONGITUD_APODO } from "@/lib/porra";
 
 type Accion = (estado: EstadoPorra, datos: FormData) => Promise<EstadoPorra>;
 
@@ -32,14 +32,39 @@ export function FormularioApodo({ accion }: { accion: Accion }) {
   );
 }
 
-/** Cambiar el apodo de la porra, en Mi cuenta. */
-export function CambiarApodo({ accion, apodo }: { accion: Accion; apodo: string }) {
+/**
+ * Cambiar el apodo de la porra, en Mi cuenta. Se puede una vez cada 7 días:
+ * mientras tanto, el botón está apagado y se dice desde cuándo.
+ */
+export function CambiarApodo({
+  accion,
+  apodo,
+  proximoCambio,
+}: {
+  accion: Accion;
+  apodo: string;
+  /**
+   * "lunes, 28 de diciembre, 18:40" si aún no puede cambiarlo; null si
+   * puede. Al guardar, la página se vuelve a cargar con la fecha nueva.
+   */
+  proximoCambio: string | null;
+}) {
   const [estado, enviar, pendiente] = useActionState(accion, { error: null });
 
   return (
     <form action={enviar} className="flex flex-col gap-3">
       <CampoApodo error={estado.error} etiqueta="Tu apodo en la porra" valor={apodo} />
-      <Button type="submit" variant="outline" disabled={pendiente} className="h-11">
+      <p className="text-sm text-muted-foreground">
+        {proximoCambio
+          ? `Podrás volver a cambiarlo a partir del ${proximoCambio}.`
+          : `Puedes cambiarlo una vez cada ${DIAS_CAMBIO_APODO} días.`}
+      </p>
+      <Button
+        type="submit"
+        variant="outline"
+        disabled={pendiente || proximoCambio !== null}
+        className="h-11"
+      >
         {pendiente ? "Guardando…" : "Cambiar apodo"}
       </Button>
       {estado.hecho && !estado.error && !pendiente && (

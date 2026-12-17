@@ -5,18 +5,21 @@ export type Database = {
     Tables: {
       apodos_porra: {
         Row: {
-          apodo: string;
+          apodo: string | null;
+          cambiado_en: string | null;
           creado_en: string;
           perfil_id: string;
         };
         ComputedFields: never;
         Insert: {
-          apodo: string;
+          apodo?: string | null;
+          cambiado_en?: string | null;
           creado_en?: string;
           perfil_id?: string;
         };
         Update: {
-          apodo?: string;
+          apodo?: string | null;
+          cambiado_en?: string | null;
           creado_en?: string;
           perfil_id?: string;
         };
@@ -567,6 +570,7 @@ export type Database = {
           puntos: number;
         }[];
       };
+      apodo_reservado: { Args: { p_apodo: string }; Returns: boolean };
       es_partido_de_liga: { Args: { p_competicion: string | null }; Returns: boolean };
       guardar_apodo_porra: { Args: { p_apodo: string }; Returns: string };
       guardar_pronostico: {

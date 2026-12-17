@@ -7,8 +7,9 @@ import { BotonBorrar } from "@/components/boton-borrar";
 import { CambiarApodo } from "@/components/porra/formulario-apodo";
 import { Button } from "@/components/ui/button";
 import { esAdministrador, obtenerUsuarioActual } from "@/lib/auth";
+import { formatearFechaHora } from "@/lib/fechas";
 import { guardarApodo } from "../partidos/porra/acciones";
-import { cargarMiApodo } from "../partidos/porra/datos";
+import { cargarEstadoApodo } from "../partidos/porra/datos";
 import { borrarMiCuenta } from "./acciones";
 
 export const metadata: Metadata = {
@@ -23,7 +24,10 @@ export default async function PaginaCuenta() {
   }
 
   const administrador = esAdministrador(usuario);
-  const apodo = await cargarMiApodo();
+  const estadoApodo = await cargarEstadoApodo();
+  const proximoCambio = estadoApodo?.proximoCambio
+    ? formatearFechaHora(estadoApodo.proximoCambio.toISOString()).toLowerCase()
+    : null;
 
   return (
     <div className="pagina-estrecha flex flex-col gap-6">
@@ -54,8 +58,13 @@ export default async function PaginaCuenta() {
         <h2 id="titulo-porra" className="font-medium">
           La porra
         </h2>
-        {apodo ? (
-          <CambiarApodo accion={guardarApodo} apodo={apodo} />
+        {estadoApodo?.apodo ? (
+          <CambiarApodo accion={guardarApodo} apodo={estadoApodo.apodo} proximoCambio={proximoCambio} />
+        ) : estadoApodo && proximoCambio ? (
+          <p className="text-sm text-muted-foreground">
+            El administrador ha quitado tu apodo de la clasificación. Podrás elegir otro a partir
+            del {proximoCambio}.
+          </p>
         ) : (
           <p className="text-sm text-muted-foreground">
             Todavía no juegas.{" "}

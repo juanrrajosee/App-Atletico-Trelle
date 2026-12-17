@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  apodoReservado,
   cierrePorra,
+  proximoCambioApodo,
   errorApodo,
   esPartidoDeLiga,
   limpiarApodo,
@@ -43,4 +45,24 @@ test("los apodos: largo y sin espacios de sobra", () => {
   assert.match(errorApodo(" A ") ?? "", /entre 2 y 20/);
   assert.match(errorApodo("x".repeat(21)) ?? "", /entre 2 y 20/);
   assert.equal(errorApodo("Peña Roxibranca ñ"), null);
+});
+
+test("los apodos que parecen del club no valen", () => {
+  for (const apodo of ["ATLÉTICO   trelle", "At. Trelle fans", "El Admin", "Cuenta OFICIAL", "moderadora"]) {
+    assert.equal(apodoReservado(apodo), true, apodo);
+  }
+  for (const apodo of ["Pepe de Trelle", "Roxibranco", "La del 9"]) {
+    assert.equal(apodoReservado(apodo), false, apodo);
+  }
+  assert.match(errorApodo("Atlético Trelle") ?? "", /parece del club/);
+});
+
+test("el apodo se puede cambiar una vez cada 7 días", () => {
+  const ahora = new Date("2026-12-20T12:00:00Z");
+  assert.equal(proximoCambioApodo(null, ahora), null);
+  assert.equal(
+    proximoCambioApodo("2026-12-18T12:00:00Z", ahora)?.toISOString(),
+    "2026-12-25T12:00:00.000Z",
+  );
+  assert.equal(proximoCambioApodo("2026-12-13T11:59:00Z", ahora), null);
 });

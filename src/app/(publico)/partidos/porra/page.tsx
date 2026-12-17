@@ -8,13 +8,14 @@ import { TablaPorra } from "@/components/porra/tabla-porra";
 import { SelectorTemporada } from "@/components/selector-temporada";
 import { Button } from "@/components/ui/button";
 import { esAdministrador, obtenerUsuarioActual } from "@/lib/auth";
-import { MINUTOS_CIERRE_PORRA, porraAbierta } from "@/lib/porra";
+import { formatearFechaHora } from "@/lib/fechas";
+import { DIAS_CAMBIO_APODO, MINUTOS_CIERRE_PORRA, porraAbierta } from "@/lib/porra";
 import { nombreTemporada, temporadaPedida } from "@/lib/temporadas";
 import { cargarPartidos } from "../datos";
 import { guardarApodo, guardarPronostico, quitarApodo } from "./acciones";
 import {
   cargarClasificacionPorra,
-  cargarMiApodo,
+  cargarEstadoApodo,
   cargarMisPronosticos,
 } from "./datos";
 
@@ -38,7 +39,8 @@ export default async function PaginaPorra({ searchParams }: PageProps<"/partidos
     .filter((partido) => porraAbierta(partido, ahora))
     .sort((a, b) => Date.parse(a.fecha_hora) - Date.parse(b.fecha_hora))
     .slice(0, PARTIDOS_ABIERTOS);
-  const apodo = usuario ? await cargarMiApodo() : null;
+  const estadoApodo = usuario ? await cargarEstadoApodo() : null;
+  const apodo = estadoApodo?.apodo ?? null;
   const misPronosticos =
     usuario && apodo ? await cargarMisPronosticos(abiertos.map(({ id }) => id)) : new Map();
   const siguiente = encodeURIComponent("/partidos/porra");
@@ -80,12 +82,18 @@ export default async function PaginaPorra({ searchParams }: PageProps<"/partidos
                 </Button>
               </div>
             </div>
+          ) : estadoApodo && !apodo && estadoApodo.proximoCambio ? (
+            // El administrador le quitó el apodo hace menos de 7 días.
+            <p className="rounded-xl border border-dashed px-4 py-4 text-sm text-muted-foreground">
+              El administrador ha quitado tu apodo de la clasificación. Podrás elegir otro a
+              partir del {formatearFechaHora(estadoApodo.proximoCambio.toISOString()).toLowerCase()}.
+            </p>
           ) : !apodo ? (
             <FormularioApodo accion={guardarApodo} />
           ) : (
             <p className="text-sm text-muted-foreground">
               Juegas como <strong className="text-foreground">{apodo}</strong>. Puedes cambiar el
-              apodo en{" "}
+              apodo (una vez cada {DIAS_CAMBIO_APODO} días) en{" "}
               <Link href="/cuenta" className="underline underline-offset-4">
                 Mi cuenta
               </Link>
