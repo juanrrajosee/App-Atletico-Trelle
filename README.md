@@ -239,6 +239,8 @@ La dirección completa de las imágenes sale de `VERCEL_PROJECT_PRODUCTION_URL`,
 
 Lo primero que se ve, de lado a lado en el móvil y en los granates del club, es **el partido**: el próximo, con la fecha, el campo, una cuenta atrás (días, horas y minutos, que se actualiza sola y durante el partido dice *¡Se está jugando!*) y los botones *Ver partido* y *Al calendario*. Durante los dos días siguientes a un partido, ese hueco lo ocupa su resultado, con quién marcó (mientras su votación está abierta, el resultado ya sale en el aviso grande de la votación, y arriba vuelve el próximo partido). Sin partidos, sale la portada del club. Debajo: los avisos de votación, la invitación a activar los avisos, el sobre con el podio, el partido que no esté arriba (próximo o último resultado), la racha y las noticias.
 
+Las **últimas cinco noticias** van en un carrusel que se pasa con el dedo (`src/components/carrusel.tsx`, con el desplazamiento del propio navegador): cada tarjeta lleva la foto en grande (o el escudo sobre los granates, si no tiene), la fecha, el título y el resumen, y la siguiente asoma por la derecha. Debajo, un punto por noticia: el de la que se ve va alargado, y tocar uno lleva a esa. Con una sola noticia no hay puntos.
+
 ### Navegación
 
 La barra de abajo tiene *Inicio*, *Partidos*, *Noticias*, *Equipo* y *Club*. *Partidos* reúne con pestañas el calendario y la clasificación, *Equipo* la plantilla, las estadísticas y las votaciones, y *Club* la información del club y la tienda. En un móvil caben cómodamente cinco secciones, así que lo que venga se agrupa igual.
