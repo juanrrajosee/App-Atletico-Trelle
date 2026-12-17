@@ -1,4 +1,4 @@
-import { ChevronRight, Trophy } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, Crown, HeartHandshake, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { SelectorTemporada } from "@/components/selector-temporada";
 import { formatearFechaCorta } from "@/lib/fechas";
@@ -8,7 +8,8 @@ import { contar } from "@/lib/textos";
 import { cn } from "@/lib/utils";
 import {
   CATEGORIAS_VOTACION,
-  NOMBRE_CORTO_CATEGORIA,
+  NOMBRE_CATEGORIA,
+  type CategoriaVotacion,
 } from "@/lib/votaciones";
 import {
   cargarEstadisticas,
@@ -16,6 +17,7 @@ import {
 } from "../../estadisticas/datos";
 import { cargarRanking } from "../../votaciones/datos";
 import { cargarPartidosDelJugador, type PartidoDelJugador } from "../datos";
+import { GraficoPartidos } from "./grafico-partidos";
 
 /**
  * Lo que ha hecho un jugador en una temporada: sus números, lo que ha
@@ -44,11 +46,7 @@ export async function SeccionEstadisticas({
       ranking.find(
         (fila) => fila.categoria === categoria && fila.jugador_id === jugadorId,
       )?.victorias ?? 0;
-    return victorias > 0
-      ? [
-          `${contar(victorias, "vez", "veces")} ${NOMBRE_CORTO_CATEGORIA[categoria]}`,
-        ]
-      : [];
+    return victorias > 0 ? [{ categoria, victorias }] : [];
   });
   const partidosTemporada = partidos.filter(
     ({ partido }) => temporadaDe(partido.fecha_hora) === temporada,
@@ -94,16 +92,15 @@ export async function SeccionEstadisticas({
               <h3 className="titulo-apartado">
                 Votaciones de la afición
               </h3>
-              <ul className="flex flex-col gap-1.5">
-                {premios.map((premio) => (
-                  <li key={premio} className="flex items-center gap-2 text-sm">
-                    <Trophy className="size-4 shrink-0" aria-hidden />
-                    {premio}
-                  </li>
+              <ul className="grid grid-cols-3 gap-2">
+                {premios.map(({ categoria, victorias }) => (
+                  <MedallaVotacion key={categoria} categoria={categoria} victorias={victorias} />
                 ))}
               </ul>
             </div>
           )}
+
+          <GraficoPartidos partidos={partidosTemporada} portero={portero} />
 
           {partidosTemporada.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -122,6 +119,43 @@ export async function SeccionEstadisticas({
         </>
       )}
     </section>
+  );
+}
+
+const ICONO_CATEGORIA: Record<CategoriaVotacion, LucideIcon> = {
+  mvp: Crown,
+  mejor_suplente: ArrowLeftRight,
+  compromiso: HeartHandshake,
+};
+
+/**
+ * Lo que ha ganado en las votaciones de una categoría, como una medalla:
+ * el icono de la categoría, las veces y el nombre.
+ */
+function MedallaVotacion({
+  categoria,
+  victorias,
+}: {
+  categoria: CategoriaVotacion;
+  victorias: number;
+}) {
+  const Icono = ICONO_CATEGORIA[categoria];
+  return (
+    <li className="flex flex-col items-center gap-1.5 rounded-xl border bg-card px-2 py-3 text-center">
+      <span
+        aria-hidden
+        className="flex size-12 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-white shadow-sm ring-4 ring-amber-100"
+      >
+        <Icono className="size-6" />
+      </span>
+      <span className="font-display text-2xl leading-none font-black text-titulo tabular-nums">
+        ×{victorias}
+        <span className="sr-only"> {victorias === 1 ? "vez" : "veces"}</span>
+      </span>
+      <span className="text-xs leading-tight text-muted-foreground">
+        {NOMBRE_CATEGORIA[categoria]}
+      </span>
+    </li>
   );
 }
 
