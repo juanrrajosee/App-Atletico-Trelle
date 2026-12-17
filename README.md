@@ -231,6 +231,10 @@ Al pegar un enlace en WhatsApp (o en Telegram, redes...) sale una vista previa c
 
 La dirección completa de las imágenes sale de `VERCEL_PROJECT_PRODUCTION_URL`, que pone Vercel (en el ordenador, `localhost:3000`). WhatsApp guarda la vista previa de cada enlace un tiempo: si se comparte antes del resultado, puede seguir enseñando la de antes. El escudo original es de 150 píxeles: con uno de más resolución, las imágenes saldrían más nítidas.
 
+### Inicio
+
+Lo primero que se ve, de lado a lado en el móvil y en los granates del club, es **el partido**: el próximo, con la fecha, el campo, una cuenta atrás (días, horas y minutos, que se actualiza sola y durante el partido dice *¡Se está jugando!*) y los botones *Ver partido* y *Al calendario*. Durante los dos días siguientes a un partido, ese hueco lo ocupa su resultado, con quién marcó (mientras su votación está abierta, el resultado ya sale en el aviso grande de la votación, y arriba vuelve el próximo partido). Sin partidos, sale la portada del club. Debajo: los avisos de votación, la invitación a activar los avisos, el sobre con el podio, el partido que no esté arriba (próximo o último resultado), la racha y las noticias.
+
 ### Navegación
 
 La barra de abajo tiene *Inicio*, *Partidos*, *Noticias*, *Equipo* y *Club*. *Partidos* reúne con pestañas el calendario y la clasificación, *Equipo* la plantilla, las estadísticas y las votaciones, y *Club* la información del club y la tienda. En un móvil caben cómodamente cinco secciones, así que lo que venga se agrupa igual.
