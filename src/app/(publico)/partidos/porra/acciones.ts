@@ -6,6 +6,7 @@ import { esAdministrador, obtenerUsuarioActual } from "@/lib/auth";
 import { esIdValido } from "@/lib/ids";
 import { errorApodo, limpiarApodo, MAXIMO_GOLES_PORRA } from "@/lib/porra";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { cargarMiApodo } from "./datos";
 
 export type EstadoPorra = { error: string | null; hecho?: boolean };
 
@@ -25,7 +26,9 @@ export async function guardarApodo(_anterior: EstadoPorra, datos: FormData): Pro
   if (problema) {
     return { error: problema };
   }
-  if (datos.get("acepto") !== "on") {
+  // La primera vez se pide aceptar que salga en la clasificación; al
+  // cambiarlo (en Mi cuenta), ya estaba aceptado.
+  if (!(await cargarMiApodo()) && datos.get("acepto") !== "on") {
     return { error: "Tienes que aceptar que tu apodo salga en la clasificación." };
   }
 
@@ -35,6 +38,7 @@ export async function guardarApodo(_anterior: EstadoPorra, datos: FormData): Pro
     return { error: mensaje(error, "No se ha podido guardar el apodo. Inténtalo de nuevo.") };
   }
   revalidatePath("/partidos/porra");
+  revalidatePath("/cuenta");
   return { error: null, hecho: true };
 }
 

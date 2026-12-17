@@ -4,8 +4,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cerrarSesion } from "@/app/(auth)/acciones";
 import { BotonBorrar } from "@/components/boton-borrar";
+import { CambiarApodo } from "@/components/porra/formulario-apodo";
 import { Button } from "@/components/ui/button";
 import { esAdministrador, obtenerUsuarioActual } from "@/lib/auth";
+import { guardarApodo } from "../partidos/porra/acciones";
+import { cargarMiApodo } from "../partidos/porra/datos";
 import { borrarMiCuenta } from "./acciones";
 
 export const metadata: Metadata = {
@@ -20,6 +23,7 @@ export default async function PaginaCuenta() {
   }
 
   const administrador = esAdministrador(usuario);
+  const apodo = await cargarMiApodo();
 
   return (
     <div className="pagina-estrecha flex flex-col gap-6">
@@ -46,6 +50,23 @@ export default async function PaginaCuenta() {
         </form>
       </div>
 
+      <section aria-labelledby="titulo-porra" className="flex flex-col gap-3 border-t pt-6">
+        <h2 id="titulo-porra" className="font-medium">
+          La porra
+        </h2>
+        {apodo ? (
+          <CambiarApodo accion={guardarApodo} apodo={apodo} />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Todavía no juegas.{" "}
+            <Link href="/partidos/porra" className="underline underline-offset-4">
+              Elige tu apodo y haz tu porra
+            </Link>
+            .
+          </p>
+        )}
+      </section>
+
       <section aria-labelledby="titulo-borrar" className="flex flex-col gap-3 border-t pt-6">
         <h2 id="titulo-borrar" className="font-medium">
           Borrar la cuenta
@@ -59,8 +80,9 @@ export default async function PaginaCuenta() {
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              Se borran tu cuenta y tu email. Tus votos seguirán contando en
-              los resultados, pero ya sin ninguna relación contigo.
+              Se borran tu cuenta, tu email y tu apodo y tus apuestas de la
+              porra. Tus votos seguirán contando en los resultados, pero ya
+              sin ninguna relación contigo.
             </p>
             <BotonBorrar
               accion={borrarMiCuenta}

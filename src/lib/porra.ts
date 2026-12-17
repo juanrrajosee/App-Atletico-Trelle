@@ -1,7 +1,7 @@
 /**
  * La porra, del lado de la aplicación: las mismas reglas que impone la base
- * de datos (migración 0035_porra.sql), para enseñar y avisar antes de
- * mandar nada.
+ * de datos (migraciones 0035_porra.sql y 0036_porra_cierre.sql), para
+ * enseñar y avisar antes de mandar nada.
  */
 
 /** Los de Copa no tienen porra; sin competición escrita, es de liga. */
@@ -9,14 +9,22 @@ export function esPartidoDeLiga(competicion: string | null) {
   return !(competicion ?? "").toLowerCase().includes("copa");
 }
 
-/** Se puede apostar: de liga, programado y sin empezar. */
+/** Cuántos minutos antes de la hora del partido se cierra la porra. */
+export const MINUTOS_CIERRE_PORRA = 5;
+
+/** Cuándo se cierra la porra de un partido: 5 minutos antes de la hora. */
+export function cierrePorra(fechaHora: string) {
+  return new Date(Date.parse(fechaHora) - MINUTOS_CIERRE_PORRA * 60_000);
+}
+
+/** Se puede apostar: de liga, programado y a más de 5 minutos de empezar. */
 export function porraAbierta(
   partido: { estado: string; fecha_hora: string; competicion: string | null },
   ahora: Date,
 ) {
   return (
     partido.estado === "programado" &&
-    ahora.getTime() < Date.parse(partido.fecha_hora) &&
+    ahora.getTime() < cierrePorra(partido.fecha_hora).getTime() &&
     esPartidoDeLiga(partido.competicion)
   );
 }

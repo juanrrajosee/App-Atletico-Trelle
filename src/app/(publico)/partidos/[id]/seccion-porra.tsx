@@ -4,7 +4,12 @@ import { ApuestaPartido } from "@/components/porra/apuesta-partido";
 import { Button } from "@/components/ui/button";
 import { obtenerUsuarioActual } from "@/lib/auth";
 import type { Partido } from "@/lib/partidos";
-import { esPartidoDeLiga, porraAbierta, puntosPronostico } from "@/lib/porra";
+import {
+  MINUTOS_CIERRE_PORRA,
+  esPartidoDeLiga,
+  porraAbierta,
+  puntosPronostico,
+} from "@/lib/porra";
 import { contar } from "@/lib/textos";
 import { guardarPronostico } from "../porra/acciones";
 import { cargarMiApodo, cargarMisPronosticos, cargarResumenPorra } from "../porra/datos";
@@ -12,7 +17,7 @@ import { cargarMiApodo, cargarMisPronosticos, cargarResumenPorra } from "../porr
 /**
  * La porra en la página de un partido de liga:
  * - abierta: cuántos han apostado y, con cuenta y apodo, la apuesta;
- * - ya empezado: cómo se repartieron las apuestas;
+ * - cerrada (5 minutos antes de empezar): cómo se repartieron las apuestas;
  * - jugado: además, quién lo clavó y los puntos de quien mira.
  */
 export async function SeccionPorra({ partido }: { partido: Partido }) {
@@ -58,7 +63,10 @@ export async function SeccionPorra({ partido }: { partido: Partido }) {
         />
       ) : abierta ? (
         <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-          <p className="text-sm">¿Cómo quedará? Apuesta el resultado hasta que empiece el partido.</p>
+          <p className="text-sm">
+            ¿Cómo quedará? Apuesta el resultado hasta {MINUTOS_CIERRE_PORRA} minutos antes de que
+            empiece el partido.
+          </p>
           <Button asChild className="h-11">
             <Link href={`/partidos/porra#partido-${partido.id}`}>Hacer mi porra</Link>
           </Button>
