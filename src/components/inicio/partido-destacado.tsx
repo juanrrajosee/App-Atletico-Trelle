@@ -74,19 +74,21 @@ export function PartidoDestacado({
             {/* Un enlace normal: el archivo lo abre el calendario del móvil. */}
             <a
               href={`/partidos/${partido.id}/calendario.ics`}
-              className={cn(BOTON, "border border-white/50 text-white")}
+              className={cn(BOTON, "bg-white text-[#6e1520]")}
             >
-              <CalendarPlus className="size-4" aria-hidden />
-              Al calendario
+              <CalendarPlus className="size-4 shrink-0" aria-hidden />
+              Añadir al calendario
             </a>
           </div>
+          {/* La porra, en rojo para que destaque: solo en los de liga. */}
           {esPartidoDeLiga(partido.competicion) && (
             <Link
               href={`/partidos/porra#partido-${partido.id}`}
-              className="-mt-2 flex h-11 items-center justify-center gap-1.5 text-sm font-semibold text-white underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-white"
+              className={cn(BOTON, "-mt-1 border border-white/40 bg-[#c8102e] text-white shadow-sm")}
             >
-              <Target className="size-4" aria-hidden />
+              <Target className="size-4 shrink-0" aria-hidden />
               Haz tu porra: ¿cómo quedará?
+              <ChevronRight className="size-4" aria-hidden />
             </Link>
           )}
         </>
@@ -113,4 +115,4 @@ export function PartidoDestacado({
 }
 
 const BOTON =
-  "flex h-12 items-center justify-center gap-1.5 rounded-full text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-white active:opacity-80";
+  "flex min-h-12 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-center text-sm leading-tight font-bold outline-none focus-visible:ring-2 focus-visible:ring-white active:opacity-80";
