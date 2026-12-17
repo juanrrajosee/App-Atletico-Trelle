@@ -3,6 +3,33 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      apodos_porra: {
+        Row: {
+          apodo: string;
+          creado_en: string;
+          perfil_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          apodo: string;
+          creado_en?: string;
+          perfil_id?: string;
+        };
+        Update: {
+          apodo?: string;
+          creado_en?: string;
+          perfil_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "apodos_porra_perfil_id_fkey";
+            columns: ["perfil_id"];
+            isOneToOne: true;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       club: {
         Row: {
           actualizado_en: string;
@@ -380,6 +407,49 @@ export type Database = {
         };
         Relationships: [];
       };
+      pronosticos: {
+        Row: {
+          actualizado_en: string;
+          creado_en: string;
+          goles_contra: number;
+          goles_favor: number;
+          partido_id: string;
+          perfil_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actualizado_en?: string;
+          creado_en?: string;
+          goles_contra: number;
+          goles_favor: number;
+          partido_id: string;
+          perfil_id?: string;
+        };
+        Update: {
+          actualizado_en?: string;
+          creado_en?: string;
+          goles_contra?: number;
+          goles_favor?: number;
+          partido_id?: string;
+          perfil_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pronosticos_partido_id_fkey";
+            columns: ["partido_id"];
+            isOneToOne: false;
+            referencedRelation: "partidos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pronosticos_perfil_id_fkey";
+            columns: ["perfil_id"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       votos: {
         Row: {
           categoria: Database["public"]["Enums"]["categoria_votacion"];
@@ -486,6 +556,38 @@ export type Database = {
       avisos_suscripciones: {
         Args: { p_secreto: string; p_tipo: string };
         Returns: { auth: string; endpoint: string; p256dh: string }[];
+      };
+      clasificacion_porra: {
+        Args: { p_temporada: number };
+        Returns: {
+          aciertos: number;
+          apodo: string;
+          exactos: number;
+          pronosticos: number;
+          puntos: number;
+        }[];
+      };
+      es_partido_de_liga: { Args: { p_competicion: string | null }; Returns: boolean };
+      guardar_apodo_porra: { Args: { p_apodo: string }; Returns: string };
+      guardar_pronostico: {
+        Args: { p_goles_contra: number; p_goles_favor: number; p_partido_id: string };
+        Returns: undefined;
+      };
+      porra_abierta: { Args: { p_partido_id: string }; Returns: boolean };
+      puntos_pronostico: {
+        Args: { p_contra: number; p_favor: number; p_real_contra: number; p_real_favor: number };
+        Returns: number;
+      };
+      quitar_apodo_porra: { Args: { p_apodo: string }; Returns: undefined };
+      resumen_porra: {
+        Args: { p_partido_id: string };
+        Returns: {
+          apuestas: number;
+          derrota: number | null;
+          empate: number | null;
+          exactos: string[] | null;
+          victoria: number | null;
+        }[];
       };
       consultar_votacion: {
         Args: { p_partido_id: string };

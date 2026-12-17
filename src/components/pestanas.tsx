@@ -71,13 +71,17 @@ export function PestanasClub({ activa }: { activa: "/club" | "/tienda" }) {
 const PESTANAS_PARTIDOS = [
   { href: "/partidos", etiqueta: "Calendario" },
   { href: "/partidos/clasificacion", etiqueta: "Clasificación" },
+  { href: "/partidos/porra", etiqueta: "Porra" },
 ];
 
-/** Partidos: el calendario con los resultados, y la clasificación de la liga. */
+/**
+ * Partidos: el calendario con los resultados, la clasificación de la liga y
+ * la porra de la afición.
+ */
 export function PestanasPartidos({
   activa,
 }: {
-  activa: "/partidos" | "/partidos/clasificacion";
+  activa: "/partidos" | "/partidos/clasificacion" | "/partidos/porra";
 }) {
   return (
     <Pestanas etiqueta="Partidos" pestanas={PESTANAS_PARTIDOS} activa={activa} />

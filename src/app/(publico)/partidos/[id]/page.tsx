@@ -22,6 +22,7 @@ import { NOMBRE_POSICION, nombreVisible } from "@/lib/plantilla";
 import { cn } from "@/lib/utils";
 import { borrarPartido } from "../acciones";
 import { cargarAlineacion, cargarPartido, type Participacion } from "../datos";
+import { SeccionPorra } from "./seccion-porra";
 import { SeccionVotaciones } from "./seccion-votaciones";
 
 export async function generateMetadata({
@@ -153,6 +154,8 @@ export default async function PaginaPartido({
               />
             </div>
           )}
+
+          <SeccionPorra partido={partido} />
 
           <SeccionVotaciones partido={partido} alineacion={alineacion} />
         </div>

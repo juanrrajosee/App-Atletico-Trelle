@@ -1,9 +1,10 @@
-import { CalendarDays, CalendarPlus, ChevronRight, MapPin } from "lucide-react";
+import { CalendarDays, CalendarPlus, ChevronRight, MapPin, Target } from "lucide-react";
 import Link from "next/link";
 import { EtiquetaPartido } from "@/components/partidos/etiqueta-partido";
 import { Marcador } from "@/components/partidos/marcador";
 import { formatearFechaHora } from "@/lib/fechas";
 import { NOMBRE_CONDICION, type Partido } from "@/lib/partidos";
+import { esPartidoDeLiga } from "@/lib/porra";
 import { cn } from "@/lib/utils";
 import { CuentaAtras } from "./cuenta-atras";
 
@@ -79,6 +80,15 @@ export function PartidoDestacado({
               Al calendario
             </a>
           </div>
+          {esPartidoDeLiga(partido.competicion) && (
+            <Link
+              href={`/partidos/porra#partido-${partido.id}`}
+              className="-mt-2 flex h-11 items-center justify-center gap-1.5 text-sm font-semibold text-white underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Target className="size-4" aria-hidden />
+              Haz tu porra: ¿cómo quedará?
+            </Link>
+          )}
         </>
       ) : (
         <>

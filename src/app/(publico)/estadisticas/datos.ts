@@ -1,6 +1,7 @@
 import "server-only";
 
 import { desenlace, type Partido } from "@/lib/partidos";
+import type { GolesEnPartido, PartidoRecord } from "@/lib/records";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { temporadaDe } from "@/lib/temporadas";
 import type { Database } from "@/types/database";
@@ -79,4 +80,40 @@ export function calcularBalance(partidos: Partido[], temporada: number): Balance
   }
 
   return balance;
+}
+
+/**
+ * Los goles de cada jugador en cada partido jugado de una temporada (solo
+ * las filas con algún gol), para los récords.
+ */
+export async function cargarGolesPorPartido(temporada: number): Promise<GolesEnPartido[]> {
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase
+    .from("estadisticas_partido")
+    .select("jugador_id, goles, partido:partidos!inner(id, fecha_hora, estado)")
+    .gt("goles", 0)
+    .eq("partido.estado", "jugado");
+
+  if (error) {
+    throw new Error(`No se han podido cargar los goles: ${error.message}`);
+  }
+
+  return data
+    .filter(({ partido }) => temporadaDe(partido.fecha_hora) === temporada)
+    .map(({ jugador_id, goles, partido }) => ({
+      jugadorId: jugador_id,
+      partidoId: partido.id,
+      goles,
+    }));
+}
+
+/** Los partidos jugados de una temporada, como los necesitan los récords. */
+export function partidosParaRecords(partidos: Partido[], temporada: number): PartidoRecord[] {
+  return jugadosEn(partidos, temporada).map((partido) => ({
+    id: partido.id,
+    rival: partido.rival,
+    fecha_hora: partido.fecha_hora,
+    goles_favor: partido.goles_favor ?? 0,
+    goles_contra: partido.goles_contra ?? 0,
+  }));
 }
