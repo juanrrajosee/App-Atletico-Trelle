@@ -19,11 +19,12 @@ test("encuentra el escudo se escriba como se escriba el nombre", () => {
   assert.equal(escudoRival("S.D.C. ARRABALDO"), "arrabaldo");
   assert.equal(escudoRival("C.D. Cenlle"), "cenlle");
   assert.equal(escudoRival("C.D. PALMES"), "palmes");
+  assert.equal(escudoRival("ATLETICO COLES"), "coles");
+  assert.equal(escudoRival("Maside F.C."), "maside");
 });
 
 test("sin escudo: equipos que no tenemos y palabras a medias", () => {
-  assert.equal(escudoRival("ATLETICO COLES"), null);
-  assert.equal(escudoRival("Maside F.C."), null);
+  assert.equal(escudoRival("C.D. Ourense"), null);
   assert.equal(escudoRival("Ceares"), null);
   assert.equal(escudoRival(""), null);
 });

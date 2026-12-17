@@ -13,6 +13,8 @@ export const ESCUDOS_RIVALES = [
   { escudo: "barra-de-mino", claves: ["barra de mino"] },
   { escudo: "cea", claves: ["cea"] },
   { escudo: "cenlle", claves: ["cenlle"] },
+  { escudo: "coles", claves: ["coles"] },
+  { escudo: "maside", claves: ["maside"] },
   { escudo: "os-chaos", claves: ["chaos"] },
   { escudo: "palmes", claves: ["palmes"] },
   { escudo: "ribadavia", claves: ["ribadavia"] },
