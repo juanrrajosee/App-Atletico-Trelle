@@ -161,13 +161,22 @@ export async function tieneHistorial(jugadorId: string): Promise<boolean> {
   return (count ?? 0) > 0;
 }
 
+/** Lo que hace falta para enseñar a un jugador con su cara. */
+export type JugadorConFoto = {
+  id: string;
+  nombre: string;
+  dorsal: number;
+  /** Ruta de su foto, solo si ha dado permiso para publicarla. */
+  foto: string | null;
+};
+
 /**
- * Cómo se llama a unos jugadores en la aplicación (el apodo, o el nombre y
- * los apellidos), por su id. También los de baja.
+ * Nombre, dorsal y foto de unos jugadores, por su id (también de los dados
+ * de baja).
  */
-export async function cargarNombres(
+export async function cargarJugadoresConFoto(
   ids: string[],
-): Promise<Map<string, string>> {
+): Promise<Map<string, JugadorConFoto>> {
   if (ids.length === 0) {
     return new Map();
   }
@@ -175,17 +184,17 @@ export async function cargarNombres(
   const supabase = await crearClienteServidor();
   const { data, error } = await supabase
     .from("jugadores_publicos")
-    .select("id, nombre, apellidos, apodo")
-    .in("id", ids);
+    .select("id, nombre, apellidos, apodo, dorsal, foto")
+    .in("id", [...new Set(ids)]);
 
   if (error) {
     throw new Error(`No se han podido cargar los jugadores: ${error.message}`);
   }
 
   return new Map(
-    data.flatMap(({ id, nombre, apellidos, apodo }) =>
-      id && nombre && apellidos
-        ? [[id, nombreVisible({ nombre, apellidos, apodo })]]
+    data.flatMap(({ id, nombre, apellidos, apodo, dorsal, foto }) =>
+      id && nombre && apellidos && dorsal
+        ? [[id, { id, nombre: nombreVisible({ nombre, apellidos, apodo }), dorsal, foto }]]
         : [],
     ),
   );

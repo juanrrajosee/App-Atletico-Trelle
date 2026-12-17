@@ -7,7 +7,7 @@ import type { Partido } from "@/lib/partidos";
 import { nombreTemporada, temporadaPedida } from "@/lib/temporadas";
 import { contar } from "@/lib/textos";
 import { cargarPartidos } from "../partidos/datos";
-import { cargarNombres } from "../plantilla/datos";
+import { cargarJugadoresConFoto } from "../plantilla/datos";
 import {
   calcularBalance,
   cargarEstadisticas,
@@ -29,7 +29,7 @@ export default async function PaginaEstadisticas({
     cargarPartidos(),
     cargarEstadisticas(temporada),
   ]);
-  const nombres = await cargarNombres(
+  const jugadores = await cargarJugadoresConFoto(
     estadisticas.map(({ jugador_id }) => jugador_id),
   );
   const balance = calcularBalance(partidos, temporada);
@@ -46,13 +46,22 @@ export default async function PaginaEstadisticas({
   ): FilaClasificacion[] =>
     estadisticas
       .filter((fila) => valor(fila) > 0)
-      .map((fila) => ({
-        jugadorId: fila.jugador_id,
-        nombre: nombres.get(fila.jugador_id) ?? "Jugador",
-        clave: clave(fila),
-        orden: valor(fila),
-        ...textos(fila),
-      }))
+      .flatMap((fila) => {
+        const jugador = jugadores.get(fila.jugador_id);
+        return jugador
+          ? [
+              {
+                jugadorId: fila.jugador_id,
+                nombre: jugador.nombre,
+                dorsal: jugador.dorsal,
+                foto: jugador.foto,
+                clave: clave(fila),
+                orden: valor(fila),
+                ...textos(fila),
+              },
+            ]
+          : [];
+      })
       .sort(
         (a, b) =>
           b.orden - a.orden ||
@@ -132,7 +141,7 @@ export default async function PaginaEstadisticas({
             />
             <Clasificacion
               titulo="Tarjetas"
-              copa={false}
+              podio={false}
               filas={clasificar(
                 (fila) => fila.tarjetas_amarillas + fila.tarjetas_rojas,
                 (fila) => ({

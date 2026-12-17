@@ -131,7 +131,7 @@ Todas estas reglas las impone la base de datos, no solo la pantalla.
 
 Salen solas de los resultados y de las alineaciones que registra el administrador; no hay que meter nada más. Van por temporada (del 1 de julio al 30 de junio), y en cada pantalla se puede pasar a las anteriores, desde la 2023/24.
 
-- **Estadísticas:** el balance del equipo (partidos, victorias, empates, derrotas y goles) y las clasificaciones de goleadores, minutos, partidos jugados y tarjetas.
+- **Estadísticas:** el balance del equipo (partidos, victorias, empates, derrotas y goles) y las clasificaciones de goleadores, minutos, partidos jugados y tarjetas. En cada una (menos en las tarjetas), los tres primeros suben a un podio con su foto: el primero en medio y más alto, con la copa; el segundo a la izquierda y el tercero a la derecha, con aros de oro, plata y bronce (los empatados comparten medalla y escalón). El resto sigue en lista con una foto pequeña. Quien no ha dado permiso para su foto sale con su dorsal. El ranking de las votaciones usa el mismo podio.
 - **Ficha de cada jugador:** sus convocatorias, partidos jugados, titularidades, minutos, goles y tarjetas, lo que ha ganado en las votaciones y la lista de sus partidos.
 - **Porteros:** en su ficha no salen los goles (es muy raro que marquen), sino los **goles encajados** y los **minutos por gol encajado** (sus minutos entre los goles que le han marcado, redondeado; sin goles encajados, una raya). En la lista de sus partidos, cuántos encajó en cada uno, o *portería a cero*.
 
