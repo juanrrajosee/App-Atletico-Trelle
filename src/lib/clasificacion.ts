@@ -71,3 +71,47 @@ export type FilaLiga = Pick<
   | "zona"
   | "actualizada_en"
 >;
+
+/** Un rival cercano en la tabla y a cuántos puntos está. */
+export type Vecino = { equipo: string; posicion: number; diferencia: number };
+
+/** Cómo va el Atlético Trelle en la tabla, de un vistazo. */
+export type ResumenTrelle<F> = {
+  fila: F;
+  /** Cuántos equipos hay en la liga. */
+  equipos: number;
+  /** El primero (si no lo es el Trelle) y los puntos que le saca. */
+  lider: Vecino | null;
+  /** El de justo encima y los puntos que le saca al Trelle. */
+  arriba: Vecino | null;
+  /** El de justo debajo y los puntos que el Trelle le saca. */
+  abajo: Vecino | null;
+};
+
+type FilaResumen = { equipo: string; posicion: number; puntos: number };
+
+/**
+ * El puesto del Atlético Trelle, sus puntos y los equipos que tiene más
+ * cerca. Null si no está en la tabla.
+ */
+export function resumenTrelle<F extends FilaResumen>(filas: F[]): ResumenTrelle<F> | null {
+  const ordenadas = [...filas].sort((a, b) => a.posicion - b.posicion);
+  const i = ordenadas.findIndex((fila) => esEquipoTrelle(fila.equipo));
+  if (i === -1) {
+    return null;
+  }
+  const fila = ordenadas[i];
+  const vecino = (otra: F | undefined, diferencia: number): Vecino | null =>
+    otra ? { equipo: otra.equipo, posicion: otra.posicion, diferencia } : null;
+  const anterior = i > 0 ? ordenadas[i - 1] : undefined;
+  const siguiente = ordenadas[i + 1];
+
+  return {
+    fila,
+    equipos: ordenadas.length,
+    lider: i > 0 ? vecino(ordenadas[0], ordenadas[0].puntos - fila.puntos) : null,
+    // Si el de encima es el líder, ya sale como líder.
+    arriba: i > 1 && anterior ? vecino(anterior, anterior.puntos - fila.puntos) : null,
+    abajo: siguiente ? vecino(siguiente, fila.puntos - siguiente.puntos) : null,
+  };
+}
