@@ -200,3 +200,14 @@ export function formatearCuantoFalta(fechaIso: string) {
 export function formatearMes(fechaIso: string) {
   return conMayuscula(formatoMes.format(new Date(fechaIso)));
 }
+
+const formatoDiaMes = new Intl.DateTimeFormat("es-ES", {
+  timeZone: ZONA_HORARIA,
+  day: "numeric",
+  month: "short",
+});
+
+/** Por ejemplo: "13 dic". Para rachas y récords, donde cabe poco. */
+export function formatearDiaMes(fechaIso: string) {
+  return formatoDiaMes.format(new Date(fechaIso)).replace(".", "");
+}

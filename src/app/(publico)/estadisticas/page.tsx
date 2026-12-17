@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Clasificacion, type FilaClasificacion } from "@/components/clasificacion";
+import { RecordsTemporada } from "@/components/estadisticas/records-temporada";
 import { Racha } from "@/components/partidos/racha";
 import { PestanasEquipo } from "@/components/pestanas";
 import { SelectorTemporada } from "@/components/selector-temporada";
 import type { Partido } from "@/lib/partidos";
+import { calcularRecords, quienMas } from "@/lib/records";
 import { nombreTemporada, temporadaPedida } from "@/lib/temporadas";
 import { contar } from "@/lib/textos";
 import { cargarPartidos } from "../partidos/datos";
@@ -11,6 +13,8 @@ import { cargarJugadoresConFoto } from "../plantilla/datos";
 import {
   calcularBalance,
   cargarEstadisticas,
+  cargarGolesPorPartido,
+  partidosParaRecords,
   ultimosResultados,
   type Balance,
   type EstadisticasJugador,
@@ -25,15 +29,20 @@ export default async function PaginaEstadisticas({
 }: PageProps<"/estadisticas">) {
   const temporada = temporadaPedida((await searchParams).temporada);
 
-  const [partidos, estadisticas] = await Promise.all([
+  const [partidos, estadisticas, golesPorPartido] = await Promise.all([
     cargarPartidos(),
     cargarEstadisticas(temporada),
+    cargarGolesPorPartido(temporada),
   ]);
   const jugadores = await cargarJugadoresConFoto(
     estadisticas.map(({ jugador_id }) => jugador_id),
   );
   const balance = calcularBalance(partidos, temporada);
   const racha = ultimosResultados(partidos, temporada);
+  const jugadosTemporada = partidosParaRecords(partidos, temporada);
+  const records = calcularRecords(jugadosTemporada, golesPorPartido);
+  const masMinutos = quienMas(estadisticas, (fila) => fila.minutos);
+  const ultimoJugado = racha.at(-1)?.id ?? null;
 
   /**
    * Una clasificación: los jugadores con algo que contar, de más a menos (y
@@ -90,7 +99,20 @@ export default async function PaginaEstadisticas({
             Todavía no hay partidos jugados en esta temporada.
           </p>
         ) : (
-          <TarjetaBalance balance={balance} racha={racha} />
+          <div className="flex flex-col gap-6">
+            <TarjetaBalance balance={balance} racha={racha} />
+            <RecordsTemporada
+              records={records}
+              nombres={new Map([...jugadores].map(([id, { nombre }]) => [id, nombre]))}
+              masMinutos={
+                masMinutos && {
+                  minutos: masMinutos.valor,
+                  jugadores: masMinutos.filas.map(({ jugador_id }) => jugador_id),
+                }
+              }
+              ultimoPartidoId={ultimoJugado}
+            />
+          </div>
         )}
 
         {estadisticas.length > 0 && (
