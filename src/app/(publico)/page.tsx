@@ -2,15 +2,14 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { BannerAvisos } from "@/components/avisos/banner-avisos";
 import { Escudo } from "@/components/escudo";
+import { PartidoDestacado } from "@/components/inicio/partido-destacado";
 import { ListaNoticias } from "@/components/noticias/lista-noticias";
 import { Racha } from "@/components/partidos/racha";
 import { TarjetaPartido } from "@/components/partidos/tarjeta-partido";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AvisoVotacion } from "@/components/votaciones/aviso-votacion";
 import { Podio } from "@/components/votaciones/podio";
 import { SobreVotacion } from "@/components/votaciones/sobre-votacion";
-import { formatearCuantoFalta } from "@/lib/fechas";
 import { equipos, titulo } from "@/lib/partidos";
 import { nombreVisible } from "@/lib/plantilla";
 import { temporadaActual } from "@/lib/temporadas";
@@ -26,6 +25,8 @@ import {
 import { cargarPodios, cargarVotacionesAbiertas } from "./votaciones/datos";
 
 const TITULO_SECCION = "text-2xl font-bold tracking-tight";
+
+const DOS_DIAS_MS = 2 * 24 * 60 * 60 * 1000;
 
 export default async function PaginaInicio({ searchParams }: PageProps<"/">) {
   // Al borrar la cuenta se vuelve aquí con ?cuenta=borrada.
@@ -59,12 +60,47 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/">) {
     ),
   );
 
-  const cuantoFalta =
-    proximoPartido && formatearCuantoFalta(proximoPartido.fecha_hora);
+  // Lo primero que se ve: justo después de un partido (los dos días
+  // siguientes), su resultado; si no, el próximo partido. Mientras está
+  // abierta su votación, el resultado ya sale en el aviso: entonces, el
+  // próximo. Sin partidos, la portada del club.
+  const recienJugado =
+    ultimoResultado &&
+    new Date().getTime() - new Date(ultimoResultado.fecha_hora).getTime() < DOS_DIAS_MS &&
+    !votacionesAbiertas.some(({ id }) => id === ultimoResultado.id)
+      ? ultimoResultado
+      : null;
+  const destacado = recienJugado
+    ? { partido: recienJugado, modo: "resultado" as const }
+    : proximoPartido
+      ? { partido: proximoPartido, modo: "proximo" as const }
+      : ultimoResultado
+        ? { partido: ultimoResultado, modo: "resultado" as const }
+        : null;
+  const goleadoresDestacado =
+    destacado?.modo === "resultado"
+      ? (await cargarAlineacion(destacado.partido.id))
+          .filter((fila) => fila.goles > 0)
+          .sort((a, b) => b.goles - a.goles)
+          .map((fila) =>
+            fila.goles > 1 ? `${nombreVisible(fila)} (${fila.goles})` : nombreVisible(fila),
+          )
+      : [];
+  const proximoAbajo = destacado?.modo !== "proximo";
+  const resultadoAbajo =
+    ultimoResultado && !(destacado?.modo === "resultado" && destacado.partido.id === ultimoResultado.id);
 
   return (
     <div className="flex flex-col gap-8">
-      <Portada />
+      {destacado ? (
+        <PartidoDestacado
+          partido={destacado.partido}
+          modo={destacado.modo}
+          goleadores={goleadoresDestacado}
+        />
+      ) : (
+        <Portada />
+      )}
 
       {cuentaBorrada && (
         <p
@@ -103,39 +139,37 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/">) {
       {/* En el ordenador, los partidos a un lado y las noticias al otro. */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start">
         <div className="flex flex-col gap-8">
-          <section aria-labelledby="titulo-proximo-partido">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 id="titulo-proximo-partido" className={TITULO_SECCION}>
+          {proximoAbajo && (
+            <section aria-labelledby="titulo-proximo-partido">
+              <h2 id="titulo-proximo-partido" className={cn(TITULO_SECCION, "mb-4")}>
                 Próximo partido
               </h2>
-              {cuantoFalta && (
-                <Badge className="border-transparent bg-primary text-primary-foreground">
-                  {cuantoFalta}
-                </Badge>
+              {proximoPartido ? (
+                <TarjetaPartido partido={proximoPartido} />
+              ) : (
+                <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+                  No hay ningún partido programado.
+                </p>
               )}
-            </div>
+            </section>
+          )}
 
-            {proximoPartido ? (
-              <TarjetaPartido partido={proximoPartido} />
-            ) : (
-              <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                No hay ningún partido programado.
-              </p>
-            )}
-          </section>
-
-          {ultimoResultado && (
+          {resultadoAbajo && ultimoResultado && (
             <section aria-labelledby="titulo-ultimo-resultado">
               <h2 id="titulo-ultimo-resultado" className={cn(TITULO_SECCION, "mb-4")}>
                 Último resultado
               </h2>
               <TarjetaPartido partido={ultimoResultado} />
-              {/* Con un solo partido, la racha repetiría el último resultado. */}
-              {racha.length > 1 && (
-                <div className="mt-3">
-                  <Racha partidos={racha} />
-                </div>
-              )}
+            </section>
+          )}
+
+          {/* Con un solo partido, la racha repetiría el último resultado. */}
+          {racha.length > 1 && (
+            <section aria-labelledby="titulo-racha">
+              <h2 id="titulo-racha" className={cn(TITULO_SECCION, "mb-4")}>
+                Racha
+              </h2>
+              <Racha partidos={racha} />
             </section>
           )}
 
