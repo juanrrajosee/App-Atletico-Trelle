@@ -10,7 +10,7 @@ import {
   NOMBRE_CORTO_CATEGORIA,
   type CategoriaVotacion,
 } from "@/lib/votaciones";
-import { cargarNombres } from "../plantilla/datos";
+import { cargarJugadoresConFoto } from "../plantilla/datos";
 import {
   cargarRanking,
   cargarVotacionesAbiertas,
@@ -30,9 +30,9 @@ export default async function PaginaVotaciones({
     cargarVotacionesAbiertas(),
     cargarRanking(temporada),
   ]);
-  const nombres = await cargarNombres([
-    ...new Set(ranking.map(({ jugador_id }) => jugador_id)),
-  ]);
+  const jugadores = await cargarJugadoresConFoto(
+    ranking.map(({ jugador_id }) => jugador_id),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -78,13 +78,22 @@ export default async function PaginaVotaciones({
                   titulo={NOMBRE_CATEGORIA[categoria]}
                   filas={ranking
                     .filter((fila) => fila.categoria === categoria)
-                    .map((fila) => ({
-                      jugadorId: fila.jugador_id,
-                      nombre: nombres.get(fila.jugador_id) ?? "Jugador",
-                      detalle: victorias(fila, categoria),
-                      valor: fila.votos === 1 ? "1 voto" : `${fila.votos} votos`,
-                      clave: `${fila.victorias}-${fila.votos}`,
-                    }))}
+                    .flatMap((fila) => {
+                      const jugador = jugadores.get(fila.jugador_id);
+                      return jugador
+                        ? [
+                            {
+                              jugadorId: fila.jugador_id,
+                              nombre: jugador.nombre,
+                              dorsal: jugador.dorsal,
+                              foto: jugador.foto,
+                              detalle: victorias(fila, categoria),
+                              valor: fila.votos === 1 ? "1 voto" : `${fila.votos} votos`,
+                              clave: `${fila.victorias}-${fila.votos}`,
+                            },
+                          ]
+                        : [];
+                    })}
                 />
               ))}
             </div>

@@ -2,7 +2,6 @@ import "server-only";
 
 import type { UsuarioActual } from "@/lib/auth";
 import type { Partido } from "@/lib/partidos";
-import { nombreVisible } from "@/lib/plantilla";
 import { ganadoresPorCategoria, podioVisible } from "@/lib/podio";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import {
@@ -10,6 +9,7 @@ import {
   type CategoriaVotacion,
   type EstadoVotacion,
 } from "@/lib/votaciones";
+import { cargarJugadoresConFoto, type JugadorConFoto } from "../plantilla/datos";
 
 export type Votacion = {
   estado: EstadoVotacion;
@@ -144,12 +144,7 @@ export async function cargarVotacionesAbiertas(): Promise<
 }
 
 /** Un ganador de la votación, con lo que hace falta para el podio. */
-export type JugadorPodio = {
-  id: string;
-  nombre: string;
-  dorsal: number;
-  foto: string | null;
-};
+export type JugadorPodio = JugadorConFoto;
 
 export type PuestoPodio = {
   categoria: CategoriaVotacion;
@@ -202,7 +197,7 @@ export async function cargarPodios(): Promise<Podio[]> {
       }
 
       const categorias = ganadoresPorCategoria(CATEGORIAS_VOTACION, resultados);
-      const jugadores = await cargarJugadoresPodio(
+      const jugadores = await cargarJugadoresConFoto(
         categorias.flatMap(({ ganadores }) => ganadores),
       );
 
@@ -223,41 +218,4 @@ export async function cargarPodios(): Promise<Podio[]> {
   );
 
   return podios.filter((podio) => podio !== null);
-}
-
-/** Nombre, dorsal y foto de unos jugadores (también de los dados de baja). */
-async function cargarJugadoresPodio(
-  ids: string[],
-): Promise<Map<string, JugadorPodio>> {
-  if (ids.length === 0) {
-    return new Map();
-  }
-
-  const supabase = await crearClienteServidor();
-  const { data, error } = await supabase
-    .from("jugadores_publicos")
-    .select("id, nombre, apellidos, apodo, dorsal, foto")
-    .in("id", [...new Set(ids)]);
-
-  if (error) {
-    throw new Error(`No se han podido cargar los jugadores: ${error.message}`);
-  }
-
-  return new Map(
-    data.flatMap(({ id, nombre, apellidos, apodo, dorsal, foto }) =>
-      id && nombre && apellidos && dorsal
-        ? [
-            [
-              id,
-              {
-                id,
-                nombre: nombreVisible({ nombre, apellidos, apodo }),
-                dorsal,
-                foto,
-              },
-            ],
-          ]
-        : [],
-    ),
-  );
 }
