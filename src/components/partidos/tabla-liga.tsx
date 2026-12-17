@@ -22,7 +22,7 @@ const COLOR_RESULTADO: Record<ResultadoReciente, string> = {
 };
 
 /** Los últimos resultados de un equipo, del más antiguo al más reciente. */
-function Ultimos({ ultimos }: { ultimos: string }) {
+export function Ultimos({ ultimos }: { ultimos: string }) {
   const resultados = resultadosRecientes(ultimos);
   if (resultados.length === 0) {
     return null;

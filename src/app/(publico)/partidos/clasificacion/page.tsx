@@ -1,11 +1,13 @@
 import { Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PosicionTrelle } from "@/components/partidos/posicion-trelle";
 import { TablaLiga } from "@/components/partidos/tabla-liga";
 import { PestanasPartidos } from "@/components/pestanas";
 import { SelectorTemporada } from "@/components/selector-temporada";
 import { Button } from "@/components/ui/button";
 import { esAdministrador, obtenerUsuarioActual } from "@/lib/auth";
+import { resumenTrelle } from "@/lib/clasificacion";
 import { formatearFecha } from "@/lib/fechas";
 import { nombreTemporada, temporadaPedida } from "@/lib/temporadas";
 import { cargarClasificacionLiga } from "../datos";
@@ -36,6 +38,8 @@ export default async function PaginaClasificacion({
     null,
   );
 
+  const resumen = resumenTrelle(filas);
+
   return (
     <div className="flex flex-col gap-6">
       <PestanasPartidos activa="/partidos/clasificacion" />
@@ -65,6 +69,7 @@ export default async function PaginaClasificacion({
         </p>
       ) : (
         <div className="flex flex-col gap-3 lg:max-w-3xl">
+          {resumen && <PosicionTrelle resumen={resumen} />}
           <TablaLiga filas={filas} />
           {actualizada && (
             <p className="text-xs text-muted-foreground">
