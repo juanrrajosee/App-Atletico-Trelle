@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { errorApodo, esPartidoDeLiga, limpiarApodo, porraAbierta, puntosPronostico } from "./porra.ts";
+import {
+  cierrePorra,
+  errorApodo,
+  esPartidoDeLiga,
+  limpiarApodo,
+  porraAbierta,
+  puntosPronostico,
+} from "./porra.ts";
 
 test("los puntos: 3 exacto, 1 si acierta quién gana o el empate", () => {
   assert.equal(puntosPronostico({ favor: 3, contra: 1 }, { favor: 3, contra: 1 }), 3);
@@ -18,10 +25,13 @@ test("solo la liga tiene porra", () => {
   assert.equal(esPartidoDeLiga("COPA"), false);
 });
 
-test("la porra se cierra al empezar el partido", () => {
+test("la porra se cierra 5 minutos antes del partido", () => {
   const ahora = new Date("2026-12-20T15:00:00Z");
   const partido = { estado: "programado", fecha_hora: "2026-12-20T15:30:00Z", competicion: "Liga" };
+  assert.equal(cierrePorra(partido.fecha_hora).toISOString(), "2026-12-20T15:25:00.000Z");
   assert.equal(porraAbierta(partido, ahora), true);
+  assert.equal(porraAbierta(partido, new Date("2026-12-20T15:24:59Z")), true);
+  assert.equal(porraAbierta(partido, new Date("2026-12-20T15:25:00Z")), false);
   assert.equal(porraAbierta(partido, new Date("2026-12-20T15:30:00Z")), false);
   assert.equal(porraAbierta({ ...partido, estado: "aplazado" }, ahora), false);
   assert.equal(porraAbierta({ ...partido, competicion: "Copa" }, ahora), false);

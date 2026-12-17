@@ -8,7 +8,7 @@ import { TablaPorra } from "@/components/porra/tabla-porra";
 import { SelectorTemporada } from "@/components/selector-temporada";
 import { Button } from "@/components/ui/button";
 import { esAdministrador, obtenerUsuarioActual } from "@/lib/auth";
-import { porraAbierta } from "@/lib/porra";
+import { MINUTOS_CIERRE_PORRA, porraAbierta } from "@/lib/porra";
 import { nombreTemporada, temporadaPedida } from "@/lib/temporadas";
 import { cargarPartidos } from "../datos";
 import { guardarApodo, guardarPronostico, quitarApodo } from "./acciones";
@@ -63,7 +63,7 @@ export default async function PaginaPorra({ searchParams }: PageProps<"/partidos
             <li>
               <strong>1 punto</strong> si aciertas quién gana, o el empate.
             </li>
-            <li>Puedes cambiar tu apuesta hasta que empiece el partido.</li>
+            <li>Puedes cambiar tu apuesta hasta {MINUTOS_CIERRE_PORRA} minutos antes de que empiece el partido.</li>
             <li>En la clasificación solo sale tu apodo.</li>
           </ul>
 
@@ -80,8 +80,17 @@ export default async function PaginaPorra({ searchParams }: PageProps<"/partidos
                 </Button>
               </div>
             </div>
+          ) : !apodo ? (
+            <FormularioApodo accion={guardarApodo} />
           ) : (
-            <FormularioApodo accion={guardarApodo} apodo={apodo} />
+            <p className="text-sm text-muted-foreground">
+              Juegas como <strong className="text-foreground">{apodo}</strong>. Puedes cambiar el
+              apodo en{" "}
+              <Link href="/cuenta" className="underline underline-offset-4">
+                Mi cuenta
+              </Link>
+              .
+            </p>
           )}
 
           {usuario && apodo && (
