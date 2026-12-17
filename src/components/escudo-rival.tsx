@@ -5,6 +5,8 @@ import arrabaldo from "@/assets/escudos/arrabaldo.png";
 import barraDeMino from "@/assets/escudos/barra-de-mino.png";
 import cea from "@/assets/escudos/cea.png";
 import cenlle from "@/assets/escudos/cenlle.png";
+import coles from "@/assets/escudos/coles.png";
+import maside from "@/assets/escudos/maside.png";
 import osChaos from "@/assets/escudos/os-chaos.png";
 import palmes from "@/assets/escudos/palmes.png";
 import ribadavia from "@/assets/escudos/ribadavia.png";
@@ -20,6 +22,8 @@ const IMAGENES: Record<NombreEscudo, StaticImageData> = {
   "barra-de-mino": barraDeMino,
   cea,
   cenlle,
+  coles,
+  maside,
   "os-chaos": osChaos,
   palmes,
   ribadavia,

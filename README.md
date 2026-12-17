@@ -82,7 +82,7 @@ Borrar un partido borra también su alineación y sus estadísticas.
 
 #### Escudos de los rivales
 
-Los partidos, el marcador del inicio, la clasificación y las imágenes al compartir llevan el escudo de cada rival. Están en `src/assets/escudos/` (PNG con el fondo quitado, cuadrados) y se eligen por el nombre: `src/lib/escudos-rivales.ts` busca una palabra que distinga al equipo («cenlle», «barra de mino»...) sin mirar tildes, mayúsculas ni puntos, así que vale para «C.D. CENLLE» de la federación y para «C.D. Cenlle» del partido. Si un rival no tiene escudo, sale uno genérico. Para añadir uno: la imagen en esa carpeta, una línea en `escudos-rivales.ts` y otra en `src/components/escudo-rival.tsx` (los tests comprueban que cada uno tenga su imagen). Ahora faltan el Atlético Coles y el Maside F.C. (Copa).
+Los partidos, el marcador del inicio, la clasificación y las imágenes al compartir llevan el escudo de cada rival. Están en `src/assets/escudos/` (PNG con el fondo quitado, cuadrados) y se eligen por el nombre: `src/lib/escudos-rivales.ts` busca una palabra que distinga al equipo («cenlle», «barra de mino»...) sin mirar tildes, mayúsculas ni puntos, así que vale para «C.D. CENLLE» de la federación y para «C.D. Cenlle» del partido. Si un rival no tiene escudo, sale uno genérico. Para añadir uno: la imagen en esa carpeta, una línea en `escudos-rivales.ts` y otra en `src/components/escudo-rival.tsx` (los tests comprueban que cada uno tenga su imagen). Están los trece de la liga y el Maside F.C. (Copa).
 
 #### Calendario en el móvil
 
