@@ -14,15 +14,15 @@ import { equipos, titulo } from "@/lib/partidos";
 import { nombreVisible } from "@/lib/plantilla";
 import { temporadaActual } from "@/lib/temporadas";
 import { cn } from "@/lib/utils";
-import { ultimosResultados } from "./estadisticas/datos";
-import { cargarNoticias } from "./noticias/datos";
+import { ultimosResultados } from "../estadisticas/datos";
+import { cargarNoticias } from "../noticias/datos";
 import {
   cargarAlineacion,
   cargarPartidos,
   cargarProximoPartido,
   cargarUltimoResultado,
-} from "./partidos/datos";
-import { cargarPodios, cargarVotacionesAbiertas } from "./votaciones/datos";
+} from "../partidos/datos";
+import { cargarPodios, cargarVotacionesAbiertas } from "../votaciones/datos";
 
 const TITULO_SECCION = "text-2xl font-bold tracking-tight";
 

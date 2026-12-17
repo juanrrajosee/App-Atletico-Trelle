@@ -241,6 +241,10 @@ Lo primero que se ve, de lado a lado en el móvil y en los granates del club, es
 
 Las **últimas cinco noticias** van en un carrusel que se pasa con el dedo (`src/components/carrusel.tsx`, con el desplazamiento del propio navegador): cada tarjeta lleva la foto en grande (o el escudo sobre los granates, si no tiene), la fecha, el título y el resumen, y la siguiente asoma por la derecha. Debajo, un punto por noticia: el de la que se ve va alargado, y tocar uno lleva a esa. Con una sola noticia no hay puntos.
 
+### Pantallas de carga
+
+Mientras llega una página, en vez de quedarse en blanco, sale su silueta: bloques grises que laten con la forma de lo que va a aparecer (el partido en granate del inicio, la tarjeta y la tabla de la clasificación, los podios de estadísticas y votaciones, las fotos de la plantilla, la ficha de un jugador, la foto y el texto de una noticia...). Son los `loading.tsx` de cada sección, hechos con las piezas de `src/components/siluetas.tsx`; las páginas sin silueta propia usan la general (un título y una lista). Los lectores de pantalla oyen «Cargando…», y quien pide reducir el movimiento las ve quietas.
+
 ### Navegación
 
 La barra de abajo tiene *Inicio*, *Partidos*, *Noticias*, *Equipo* y *Club*. *Partidos* reúne con pestañas el calendario y la clasificación, *Equipo* la plantilla, las estadísticas y las votaciones, y *Club* la información del club y la tienda. En un móvil caben cómodamente cinco secciones, así que lo que venga se agrupa igual.
@@ -351,7 +355,8 @@ Cada vez que se sube un cambio a `main`, Vercel vuelve a publicar la aplicación
 src/
 ├── app/                   # Rutas y páginas (App Router)
 │   ├── (auth)/            # Entrar, crear cuenta, recuperar contraseña, Google
-│   ├── (publico)/         # Parte pública: cabecera, navegación inferior, pie e inicio
+│   ├── (publico)/         # Parte pública: cabecera, navegación inferior y pie
+│   │   ├── (inicio)/      # El inicio (en su grupo para tener su propia pantalla de carga)
 │   │   ├── administracion/ # Panel de gestión (administrador)
 │   │   ├── aviso-legal/   # Aviso legal
 │   │   ├── club/          # Historia, directiva, cuerpo técnico, contacto y datos legales, y su edición (administrador)
@@ -373,11 +378,13 @@ src/
 │   ├── votaciones/        # Formulario de voto y aviso de votación abierta
 │   ├── boton-borrar.tsx   # Botón de borrar con confirmación
 │   ├── campo-formulario.tsx
-│   ├── clasificacion.tsx  # Lista de jugadores con puestos (y empates)
+│   ├── carrusel.tsx       # Tarjetas que se pasan con el dedo, con un punto por tarjeta
+│   ├── clasificacion.tsx  # Lista de jugadores con podio, puestos (y empates)
 │   ├── navegacion.tsx     # Secciones: abajo en el móvil, en la cabecera en el ordenador
 │   ├── pagina-legal.tsx   # Piezas de las páginas de privacidad y aviso legal
 │   ├── pestanas.tsx       # Pestañas de Equipo y de Club
 │   ├── selector-temporada.tsx
+│   ├── siluetas.tsx       # Piezas de las pantallas de carga
 │   └── texto.tsx          # Texto escrito en la aplicación, en párrafos
 ├── lib/
 │   ├── auth.ts            # Usuario actual y comprobación de administrador
