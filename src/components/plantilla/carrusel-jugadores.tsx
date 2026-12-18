@@ -30,18 +30,15 @@ const MINIMO_BUCLE = 3;
  * se salta sin que se note a la misma tarjeta de la del medio. Las copias
  * no las leen los lectores de pantalla ni se llega a ellas con el teclado.
  *
- * Tocar a cualquiera lleva a la página de su línea, en ese jugador.
+ * Tocar a un jugador abre su ficha.
  */
 export function CarruselJugadores({
   jugadores,
   titulo,
-  rutaLinea,
 }: {
   jugadores: JugadorCarrusel[];
   /** "Delanteros": para los lectores de pantalla. */
   titulo: string;
-  /** La página con todos los de la línea: "/plantilla/posicion/delanteros". */
-  rutaLinea: string;
 }) {
   const fila = useRef<HTMLUListElement>(null);
   const enBucle = jugadores.length >= MINIMO_BUCLE;
@@ -192,7 +189,7 @@ export function CarruselJugadores({
               >
                 <Tarjeta
                   jugador={jugador}
-                  href={`${rutaLinea}#jugador-${jugador.id}`}
+                  href={`/plantilla/${jugador.id}`}
                   enfocable={!duplicada}
                 />
               </li>

@@ -17,9 +17,8 @@ export async function generateMetadata({
 
 /**
  * Todos los jugadores en activo de una línea (por ejemplo, los delanteros),
- * con la foto en grande, uno debajo de otro. Se llega desde el carrusel de
- * la plantilla, ya colocado en el jugador que se tocó; cada uno lleva a su
- * ficha.
+ * con la foto en grande, uno debajo de otro. Se llega desde el título de la
+ * línea en la plantilla; cada uno lleva a su ficha.
  */
 export default async function PaginaLinea({
   params,

@@ -2,13 +2,14 @@ import type { Posicion } from "@/lib/plantilla";
 
 /**
  * Cada línea de la plantilla con su dirección (/plantilla/posicion/defensas),
- * en el orden en que se enseñan, de la portería a la delantera.
+ * en el orden en que se enseñan, como en el campo visto con nuestra
+ * portería abajo: arriba la delantera y abajo del todo los porteros.
  */
 export const LINEAS: { posicion: Posicion; slug: string }[] = [
-  { posicion: "portero", slug: "porteros" },
-  { posicion: "defensa", slug: "defensas" },
-  { posicion: "centrocampista", slug: "centrocampistas" },
   { posicion: "delantero", slug: "delanteros" },
+  { posicion: "centrocampista", slug: "centrocampistas" },
+  { posicion: "defensa", slug: "defensas" },
+  { posicion: "portero", slug: "porteros" },
 ];
 
 /** "defensa" → "/plantilla/posicion/defensas". */

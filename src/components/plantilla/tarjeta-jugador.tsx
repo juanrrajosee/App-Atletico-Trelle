@@ -19,13 +19,7 @@ export function ListaJugadores({
   return (
     <ul className="flex flex-col gap-2">
       {jugadores.map((jugador) => (
-        // El id, para llegar a él desde el carrusel (#jugador-...).
-        <li
-          key={jugador.id}
-          id={`jugador-${jugador.id}`}
-          // El que se ha tocado en el carrusel, marcado al llegar.
-          className="scroll-mt-24 rounded-xl target:ring-2 target:ring-acento target:ring-offset-2 target:ring-offset-background"
-        >
+        <li key={jugador.id}>
           <TarjetaJugador jugador={jugador} grande={grande} />
         </li>
       ))}

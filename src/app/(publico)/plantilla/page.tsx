@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * La plantilla: una fila de fotos por línea (porteros, defensas,
- * centrocampistas y delanteros) que se pasa con el dedo y da la vuelta sin
- * fin. El título de cada línea y cualquiera de sus jugadores llevan a la
- * página con todos los de esa línea.
+ * La plantilla: una fila de fotos por línea (delanteros, centrocampistas,
+ * defensas y, abajo del todo, porteros) que se pasa con el dedo y da la
+ * vuelta sin fin. Cada jugador lleva a su ficha, y el título de cada línea,
+ * a la página con todos los de esa línea.
  */
 export default async function PaginaPlantilla() {
   const administrador = esAdministrador(await obtenerUsuarioActual());
@@ -80,7 +80,6 @@ export default async function PaginaPlantilla() {
             </h2>
             <CarruselJugadores
               titulo={titulo}
-              rutaLinea={ruta}
               jugadores={jugadores.map((jugador) => ({
                 id: jugador.id,
                 nombre: nombreVisible(jugador),
