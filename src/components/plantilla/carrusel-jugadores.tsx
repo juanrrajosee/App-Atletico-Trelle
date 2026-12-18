@@ -161,7 +161,9 @@ export function CarruselJugadores({
   };
 
   return (
-    <div className="relative">
+    // isolate: el orden de las tarjetas (la del centro, delante) se queda
+    // dentro del carrusel y no pasa por encima de la cabecera de la web.
+    <div className="relative isolate">
       <ul
         ref={fila}
         aria-label={titulo}
