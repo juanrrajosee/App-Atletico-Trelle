@@ -9,10 +9,10 @@ test("cada línea tiene su dirección, y se vuelve de la dirección a la línea"
   }
 });
 
-test("las cuatro líneas, de la portería a la delantera", () => {
+test("las cuatro líneas, de la delantera a los porteros (abajo del todo)", () => {
   assert.deepEqual(
     LINEAS.map(({ posicion }) => posicion),
-    ["portero", "defensa", "centrocampista", "delantero"],
+    ["delantero", "centrocampista", "defensa", "portero"],
   );
 });
 
