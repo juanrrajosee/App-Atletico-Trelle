@@ -1,28 +1,21 @@
-import {
-  PantallaCarga,
-  Silueta,
-  SiluetaPestanas,
-  SiluetaTitulo,
-} from "@/components/siluetas";
+import { PantallaCarga, Silueta, SiluetaPestanas, SiluetaTitulo } from "@/components/siluetas";
 
-/** Mientras llega la plantilla: tarjetas de jugador con su foto. */
+/** Mientras llega la plantilla: una fila de fotos por línea. */
 export default function CargandoPlantilla() {
   return (
     <PantallaCarga>
       <SiluetaPestanas />
       <SiluetaTitulo />
-      <div className="flex flex-col gap-2">
-        <Silueta className="h-4 w-24" />
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="flex items-center gap-4 rounded-xl border bg-card px-4 py-3">
-            <Silueta className="aspect-4/5 w-24 shrink-0 rounded-lg lg:w-28" />
-            <div className="flex flex-1 flex-col gap-2">
-              <Silueta className="h-5 w-3/5" />
-              <Silueta className="h-3 w-2/5" />
-            </div>
+      {[0, 1].map((linea) => (
+        <div key={linea} className="flex flex-col gap-3">
+          <Silueta className="h-4 w-28" />
+          <div className="-mx-4 flex items-center justify-center gap-3 overflow-hidden px-4 lg:mx-0">
+            <Silueta className="aspect-4/5 w-[58%] shrink-0 scale-[0.84] rounded-2xl opacity-60 sm:w-[38%] lg:w-[19%]" />
+            <Silueta className="aspect-4/5 w-[58%] shrink-0 rounded-2xl sm:w-[38%] lg:w-[19%]" />
+            <Silueta className="aspect-4/5 w-[58%] shrink-0 scale-[0.84] rounded-2xl opacity-60 sm:w-[38%] lg:w-[19%]" />
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </PantallaCarga>
   );
 }
