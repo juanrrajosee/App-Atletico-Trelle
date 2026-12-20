@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { AvisoVotacion } from "@/components/votaciones/aviso-votacion";
 import { Podio } from "@/components/votaciones/podio";
 import { SobreVotacion } from "@/components/votaciones/sobre-votacion";
+import { elegirInicio } from "@/lib/inicio";
 import { equipos, titulo } from "@/lib/partidos";
 import { nombreVisible } from "@/lib/plantilla";
 import { temporadaActual } from "@/lib/temporadas";
@@ -25,8 +26,6 @@ import {
 import { cargarPodios, cargarVotacionesAbiertas } from "../votaciones/datos";
 
 const TITULO_SECCION = "text-2xl font-bold tracking-tight";
-
-const DOS_DIAS_MS = 2 * 24 * 60 * 60 * 1000;
 
 export default async function PaginaInicio({ searchParams }: PageProps<"/">) {
   // Al borrar la cuenta se vuelve aquí con ?cuenta=borrada.
@@ -60,23 +59,17 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/">) {
     ),
   );
 
-  // Lo primero que se ve: justo después de un partido (los dos días
-  // siguientes), su resultado; si no, el próximo partido. Mientras está
-  // abierta su votación, el resultado ya sale en el aviso: entonces, el
-  // próximo. Sin partidos, la portada del club.
-  const recienJugado =
-    ultimoResultado &&
-    new Date().getTime() - new Date(ultimoResultado.fecha_hora).getTime() < DOS_DIAS_MS &&
-    !votacionesAbiertas.some(({ id }) => id === ultimoResultado.id)
-      ? ultimoResultado
-      : null;
-  const destacado = recienJugado
-    ? { partido: recienJugado, modo: "resultado" as const }
-    : proximoPartido
-      ? { partido: proximoPartido, modo: "proximo" as const }
-      : ultimoResultado
-        ? { partido: ultimoResultado, modo: "resultado" as const }
-        : null;
+  // Lo de arriba y lo de abajo (src/lib/inicio.ts). Mientras el último
+  // resultado sale en su votación o en el sobre del podio, no se repite.
+  const { destacado, proximoAbajo, resultadoAbajo } = elegirInicio({
+    proximo: proximoPartido,
+    ultimo: ultimoResultado,
+    enVotacionOPodio: new Set([
+      ...votacionesAbiertas.map(({ id }) => id),
+      ...podios.map(({ partido }) => partido.id),
+    ]),
+    ahora: new Date(),
+  });
   const goleadoresDestacado =
     destacado?.modo === "resultado"
       ? (await cargarAlineacion(destacado.partido.id))
@@ -86,9 +79,6 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/">) {
             fila.goles > 1 ? `${nombreVisible(fila)} (${fila.goles})` : nombreVisible(fila),
           )
       : [];
-  const proximoAbajo = destacado?.modo !== "proximo";
-  const resultadoAbajo =
-    ultimoResultado && !(destacado?.modo === "resultado" && destacado.partido.id === ultimoResultado.id);
 
   return (
     <div className="flex flex-col gap-8">
